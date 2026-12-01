@@ -201,7 +201,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
 
 (() => {
   const FA={
-    "PORTFOLIO ↗":"نمونه‌کار ↗","Why the feather":"قصهٔ پر",
+    "PORTFOLIO ↗":"پورتفولیو ↗","Why the feather":"قصهٔ پر",
     "Story & About":"قصه و مسیر من",
     "The Simorgh feather":"قصهٔ پر سیمرغ",
     "If the work gets stuck, burn the feather.":"اگر کار گره خورد، پر را آتش بزنید.",
