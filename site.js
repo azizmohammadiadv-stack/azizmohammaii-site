@@ -35,7 +35,13 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   const moveTo=(target,focus=true)=>requestAnimationFrame(()=>{
     const el=document.querySelector(target);
     if(!el)return;
-    if(focus){const heading=el.querySelector('h2')||el;heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+    if(focus){
+      const focusTarget=el===caseDetails?closeCases:el.querySelector('h2')||el;
+      if(focusTarget){
+        if(focusTarget!==closeCases)focusTarget.setAttribute('tabindex','-1');
+        focusTarget.focus({preventScroll:true});
+      }
+    }
     el.scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth',block:'start'});
   });
   const showCases=(targetId='#caseDetails',focus=true)=>{

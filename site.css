@@ -1154,6 +1154,7 @@ html[dir] .brand{
   html[dir] .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;min-height:74px;height:auto;padding-block:12px}
   html[dir] .brand{max-width:190px;font-size:.78rem;line-height:1.4}
   .nav-actions{justify-self:end}
+  .nav-actions .menu{min-width:44px;min-height:44px;padding:8px;cursor:pointer}
   .navlinks{top:100%}
   .navlinks.open{grid-column:1/-1}
   main#top{display:flex;flex-direction:column}
