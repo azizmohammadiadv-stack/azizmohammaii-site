@@ -332,6 +332,22 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     "White feather":"پر سفید",
     "Simorgh and Zal architectural sketch":"طرح اسکیسی سیمرغ و زال"
   };
+  Object.assign(FA,{
+    "Human-centered rebranding":"ریبرندینگ انسان‌محور",
+    "Nikan: from brand promise to patient experience.":"نیکان؛ از وعدهٔ برند تا تجربهٔ بیمار",
+    "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The starting question: how could a hospital feel more familiar, reassuring and human?":"هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. سؤال آغازین این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
+    "The scent of bread. A sense of home.":"بوی نان؛ حسِ خانه",
+    "By redirecting the café-bakery’s flue into the hospital lobby, we brought a sense of calm into the space. The idea: bread smells like home, and home evokes a mother’s presence. That familiar scent was intended to help arriving patients feel welcome and at ease.":"با تغییر مسیر دودکش کافه‌بیکری به داخل لابی بیمارستان، احساس آرامش را به لابی آوردیم. چرا؟ چون بوی نان، بوی خانه است و خانه، حس حضور مادر را زنده می‌کند. هدف این بود که بیمار هنگام ورود، با این بوی آشنا احساس خوب و آرامش داشته باشد.",
+    "Space for spiritual needs.":"جایی برای نیازهای معنوی",
+    "Spiritual care became part of the stay: religious books in rooms, a direct connection to the Imam Reza shrine, meditation and calming podcasts. These options made room for people’s personal sources of comfort.":"توجه به نیازهای معنوی را وارد تجربهٔ اقامت کردیم؛ از کتاب‌های مذهبی در اتاق‌ها و ارتباط مستقیم با حرم رضوی تا درمان معنوی، مثل مدیتیشن، و پادکست‌های آرامش‌بخش. این امکانات، جایی برای منابع شخصیِ آرامش آدم‌ها باز می‌کرد.",
+    "A more welcoming experience for children.":"تجربه‌ای پذیراتر برای کودکان",
+    "Storytelling, cartoons, animation and children’s stories became part of the experience, alongside children’s books and drawing sheets in the pediatric ward and hospital. For autistic children, we designed more supportive services: less time in queues and more attentive staff interactions tailored to their needs.":"قصه‌گویی، کارتون، انیمیشن و قصه‌های کودک را به تجربهٔ کودکان اضافه کردیم؛ همراه با کتاب‌های کودک و برگه‌های نقاشی در بخش کودکان و بیمارستان. برای ساختن بیمارستانی دوستدار کودکان اوتیستیک، خدمات را با توجه به نیازهای آن‌ها طراحی کردیم: انتظار کمتر در صف و برخوردی ویژه‌تر، آگاهانه‌تر و همراهانه‌تر از سوی کارکنان.",
+    "Guidance that stays beside older patients.":"همراهی در کنار سالمندان",
+    "I redesigned the experience for older patients around less waiting and confusion, with guides to accompany them and help with digital tasks. Access to care should not depend on confidence with technology.":"تجربهٔ سالمندان را با هدف کاهش انتظار و سردرگمی بازنگری کردم؛ با راهنما برای همراهی و کمک در انجام امور دیجیتال. دریافت خدمات نباید به مهارت استفاده از فناوری وابسته باشد.",
+    "My role: translating human insight into connected decisions across brand, space, service and organizational behavior.":"نقش من، تبدیل بینش انسانی به تصمیم‌های هماهنگ در برند، فضا، خدمات و رفتار سازمان بود.",
+    "View project documentation in Portfolio ↗":"مستندات پروژه در پورتفولیو ↗",
+    "Conceptual sketches illustrate the ideas; project documentation is linked separately.":"اسکیس‌ها تصویر مفهومی ایده‌ها هستند؛ مستندات پروژه از لینک بالا در دسترس است."
+  });
   const textNodes=[];
   const originalText=new WeakMap();
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){
