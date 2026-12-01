@@ -1097,3 +1097,43 @@ html[dir="rtl"] .label{
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .reveal{opacity:1!important;transform:none!important}
 }
+/* Responsive editorial type scale: one final source of heading sizes. */
+html[dir] body h1,
+html[dir] body .hero h1{
+  font-size:clamp(2rem,3.8vw,3.25rem)!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+  text-wrap:balance;
+}
+html[dir] body h2,
+html[dir] body .simorgh-copy h2,
+html[dir] body .contact h2,
+html[dir] body .work-head h2,
+html[dir] body .case-copy h2,
+html[dir] body .azki-intro h2{
+  font-size:clamp(1.5rem,2.4vw,2.1rem)!important;
+  line-height:1.38!important;
+  text-wrap:balance;
+}
+html[dir] body h3{font-size:clamp(1.1rem,1.5vw,1.4rem)!important;line-height:1.45!important}
+html[dir] body .compact-card h3,
+html[dir] body .lens h3{font-size:1.1rem!important}
+html[dir] body .lead{font-size:clamp(1rem,1.25vw,1.125rem)!important;line-height:1.85!important}
+html[dir] body .combined-story .bigquote{font-size:clamp(1.15rem,1.6vw,1.5rem)!important;line-height:1.6!important}
+html[dir] body .combined-story h2{font-size:clamp(1.5rem,2.1vw,1.9rem)!important}
+.hero-cta{margin-top:12px;min-height:44px}
+.hero-cta + .hero-meta{margin-top:20px}
+.contact-next{max-width:620px;font-size:1rem;line-height:1.85;margin-top:20px;color:var(--body)}
+.intro-skip{display:block;margin:20px auto 0;padding:10px 18px;min-height:44px;border:1px solid var(--line);border-radius:24px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+:where(a,button):focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+section[id],#caseDetails,#about{scroll-margin-top:90px}
+@media(max-width:900px){
+  html[dir] body .hero h1{font-size:clamp(1.9rem,7.5vw,2.65rem)!important}
+  html[dir] body h2,
+  html[dir] body .simorgh-copy h2,
+  html[dir] body .contact h2,
+  html[dir] body .work-head h2,
+  html[dir] body .case-copy h2,
+  html[dir] body .azki-intro h2,
+  html[dir] body .combined-story h2{font-size:clamp(1.4rem,5.4vw,1.8rem)!important}
+}
