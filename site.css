@@ -1197,7 +1197,6 @@ html[dir] .brand{
   .case-disclosure .shell{padding-inline:0;width:100%}
   .case-disclosure .case,.case-disclosure section{padding-block:20px!important}
   .case-details-close{padding-top:20px;padding-bottom:8px}
-  .contact-art{display:none}
   summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 }
 @media(max-width:360px){
