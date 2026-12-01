@@ -1206,8 +1206,9 @@ html[dir] .brand{
 
 /* Nikan: small conceptual sketches beside decisions, not a long gallery. */
 .nikan-experience{margin-top:42px}
-.nikan-intro{max-width:760px}
-.nikan-intro h3{font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.6;margin:8px 0 16px}
+.nikan-position{color:var(--muted);font-size:1rem;line-height:1.8;margin:8px 0 18px}
+.nikan-overview{font-size:1rem;line-height:1.9;margin:16px 0 0}
+.nikan-actions-title{font-size:clamp(1.15rem,1.8vw,1.4rem);line-height:1.7;margin:0 0 16px}
 .nikan-experience p{font-size:1rem;line-height:1.9}
 .nikan-decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:24px}
 .nikan-decision{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start;border-top:1px solid var(--line);padding:24px 0}
@@ -1219,6 +1220,8 @@ html[dir] .brand{
 .nikan-evidence .muted{font-size:.8rem;margin-top:12px}
 @media(max-width:900px){
   .nikan-experience{margin-top:28px}
+  #nikan .case-grid{gap:20px!important}
+  #nikan .case-art img{max-height:210px!important;object-fit:contain}
   .nikan-decisions{grid-template-columns:1fr}
   .nikan-decision{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:20px 0}
   .nikan-decision img{width:64px;height:64px}

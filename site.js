@@ -333,6 +333,8 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     "Simorgh and Zal architectural sketch":"طرح اسکیسی سیمرغ و زال"
   };
   Object.assign(FA,{
+    "Actions taken":"اقدامات انجام‌شده",
+    "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The brand had to come to life across every touchpoint. The starting question: how could a hospital feel more familiar, reassuring and human?":"هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. برند باید در تمام نقاط تماس جان می‌گرفت. سؤال اصلی این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
     "Human-centered rebranding":"ریبرندینگ انسان‌محور",
     "Nikan: from brand promise to patient experience.":"نیکان؛ از وعدهٔ برند تا تجربهٔ بیمار",
     "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The starting question: how could a hospital feel more familiar, reassuring and human?":"هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. سؤال آغازین این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
