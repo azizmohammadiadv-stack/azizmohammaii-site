@@ -1501,3 +1501,64 @@ html[dir="rtl"] .advisory-v2 .contact-info a{align-self:flex-start}
  .advisory-v2 .v2-contact .contact-art{max-width:210px!important}
  .advisory-v2 .contact-art img{max-height:190px!important}
 }
+
+/* Azki: public strategic case, scoped independently from the other cases. */
+#azki .azki-study{max-width:980px;margin-inline:auto}
+#azki .azki-study-header{padding-block:8px 32px}
+#azki #azki-title{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.55;max-width:760px;margin:12px 0 16px}
+#azki .azki-deck{max-width:720px;color:var(--ink);font-size:1.08rem;line-height:1.9;margin:0 0 24px}
+#azki .azki-role{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;border-block:1px solid var(--line);padding-block:16px;margin:0}
+#azki .azki-role dt{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+#azki .azki-role dd{margin:0;color:var(--ink);font-size:.92rem;line-height:1.8;overflow-wrap:anywhere}
+#azki .azki-scope-note{font-size:.85rem;color:var(--muted);line-height:1.9;margin:18px 0 0;max-width:800px}
+#azki .azki-chapter{display:grid;grid-template-columns:185px minmax(0,1fr);gap:32px;border-top:1px solid var(--line);padding-block:30px!important}
+#azki .azki-chapter-label{display:flex;align-items:baseline;gap:12px}
+#azki .azki-chapter-label>span{font-size:.75rem;color:var(--gold)}
+#azki .azki-chapter-label h3{font-size:1.02rem;line-height:1.8;margin:0}
+#azki .azki-chapter-body{min-width:0}
+#azki .azki-chapter-body>p:first-child{margin-top:0}
+#azki p{line-height:1.95}
+#azki .azki-chapter-body>p:last-child{margin-bottom:0}
+#azki .azki-question{border:0;border-inline-start:2px solid var(--gold);padding-inline-start:22px;margin:0 0 20px}
+#azki .azki-question p{color:var(--ink);font-weight:600;font-size:1.12rem;margin:0}
+#azki .azki-diagnostic{list-style:none;padding:0;margin:20px 0 0;counter-reset:azki-step}
+#azki .azki-diagnostic>li{counter-increment:azki-step;border-top:1px solid var(--line)}
+#azki .azki-diagnostic summary,#azki .azki-deliverables>summary{cursor:pointer;padding:14px 0;color:var(--ink);font-weight:600;line-height:1.8;min-height:44px;font-size:.96rem}
+#azki .azki-diagnostic summary::before{content:counter(azki-step,decimal-leading-zero);font-size:.72rem;color:var(--gold);margin-inline-end:12px}
+#azki .azki-diagnostic details>p{margin:0 0 18px;font-size:.95rem}
+#azki .azki-insights{list-style:none;padding:0;margin:20px 0 28px}
+#azki .azki-insights li{padding:14px 0;border-top:1px solid var(--line);color:var(--ink);font-weight:600;line-height:1.9}
+#azki .azki-diagram{margin:28px 0 0}
+#azki .azki-diagram figcaption{font-size:.9rem;font-weight:600;color:var(--ink)}
+#azki .azki-trust-chain,#azki .azki-value-layers{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:20px 0}
+#azki .azki-trust-chain li{position:relative;padding-top:14px;border-top:1px solid var(--gold);font-size:.86rem;color:var(--ink);line-height:1.8}
+#azki .azki-trust-chain li:not(:last-child)::after{content:'→';position:absolute;inset-inline-end:-16px;top:-15px;color:var(--gold);background:var(--bg)}
+html[dir=rtl] #azki .azki-trust-chain li:not(:last-child)::after{content:'←'}
+#azki .azki-caption{font-size:.8rem;color:var(--muted);margin:12px 0 0}
+#azki .azki-status{font-size:.86rem;color:var(--ink)}
+#azki .azki-chapter-body article+article{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+#azki .azki-chapter-body h4{font-size:1.08rem;line-height:1.9;margin:20px 0 10px}
+#azki .azki-value-layers{gap:16px}
+#azki .azki-value-layers li{border-top:2px solid var(--gold);padding-top:12px}
+#azki .azki-value-layers h5{font-size:1rem;margin:0 0 8px;line-height:1.8}
+#azki .azki-value-layers p{font-size:.83rem;margin:0}
+#azki .azki-deliverables{border-block:1px solid var(--line);margin-top:20px}
+#azki .azki-deliverables .case-decisions>div{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px}
+#azki .azki-deliverables dd{font-size:.92rem}
+#azki .azki-case-footer{padding-block:0 8px}
+@media(max-width:900px){
+ #azki .azki-study{padding-inline:16px}
+ #azki #azki-title{font-size:clamp(1.45rem,5.6vw,1.9rem)!important}
+ #azki .azki-deck{font-size:1rem}
+ #azki .azki-role{grid-template-columns:1fr;gap:14px}
+ #azki .azki-chapter{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:24px!important}
+ #azki .azki-chapter-label{gap:10px}
+ #azki .azki-chapter-label h3{font-size:1rem}
+ #azki .azki-question{padding-inline-start:16px}
+ #azki .azki-question p{font-size:1.05rem}
+ #azki .azki-value-layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #azki .azki-trust-chain{grid-template-columns:minmax(0,1fr);gap:20px}
+ #azki .azki-trust-chain li{padding:0 0 16px;border-top:0;border-bottom:1px solid var(--line)}
+ html[dir] #azki .azki-trust-chain li:not(:last-child)::after{content:'↓';inset-inline-end:0;top:auto;bottom:-13px}
+ #azki .azki-deliverables .case-decisions>div{grid-template-columns:minmax(0,1fr);gap:5px}
+}
