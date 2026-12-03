@@ -3,7 +3,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   menu?.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
   document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu?.setAttribute('aria-expanded','false');}));
   const caseDetails=document.getElementById('caseDetails');
-  const openCases=document.getElementById('openCases');
+  let activeCaseLink=null;
   const closeCases=document.getElementById('closeCases');
   const caseTargets=new Set(['#nikan','#nikan365','#hamrah','#khanoumi','#baman','#azki','#caseDetails']);
   const mobileLayout=window.matchMedia('(max-width: 900px)');
@@ -53,7 +53,6 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
       if(mobileLayout.matches)caseDetails.querySelectorAll('details.case-disclosure').forEach(el=>el.open=false);
       revealAncestors(target);
     }
-    openCases?.setAttribute('aria-expanded','true');
     moveTo(targetId,focus);
   };
   const navigateCase=(target)=>{
@@ -61,19 +60,16 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     if(location.hash!==target)history.pushState(null,'',target);
     showCases(target);
   };
-  openCases?.setAttribute('aria-controls','caseDetails');
-  openCases?.setAttribute('aria-expanded','false');
-  openCases?.addEventListener('click',()=>navigateCase('#caseDetails'));
   closeCases?.addEventListener('click',()=>{
+    const returnLink=activeCaseLink||[...document.querySelectorAll('.work-card')].find(link=>link.getAttribute('href')===location.hash)||document.querySelector('.work-card');
     if(caseDetails)caseDetails.hidden=true;
-    openCases?.setAttribute('aria-expanded','false');
     history.replaceState(null,'','#work');
-    openCases?.focus({preventScroll:true});
+    returnLink?.focus({preventScroll:true});
     moveTo('#work',false);
   });
   document.querySelectorAll('.work-link,.work-card').forEach(a=>a.addEventListener('click',(e)=>{
     const href=a.getAttribute('href');
-    if(caseTargets.has(href)){e.preventDefault();navigateCase(href);}
+    if(caseTargets.has(href)){e.preventDefault();activeCaseLink=a;navigateCase(href);}
   }));
   const restoreCase=()=>{const target=document.getElementById(location.hash.slice(1));if(target)revealAncestors(target);if(caseTargets.has(location.hash))showCases(location.hash,false);};
   window.addEventListener('hashchange',restoreCase);
