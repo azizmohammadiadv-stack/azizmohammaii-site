@@ -1317,11 +1317,9 @@ html[dir] body.advisory-v2 .numbers-strip h2{font-size:1.12rem!important;margin:
 .advisory-v2 .work-card{padding-inline:0;text-align:start;align-items:stretch}
 .advisory-v2 .work-thumbnail{aspect-ratio:1/1;/* Trim only the empty paper above the top-row sketches. */background-size:300% 225%;background-position:var(--art-x) 8%}
 .advisory-v2 .work-card[data-art-row="bottom"] .work-thumbnail{aspect-ratio:1/1;background-size:300% 225%;background-position:var(--art-x) 90%}
-.advisory-v2 .work-card strong{font-size:1.02rem;line-height:1.7;margin-top:8px}
+.advisory-v2 .work-card strong{font-weight:700;font-size:1.02rem;line-height:1.7;margin-top:8px}
 .advisory-v2 .work-card small{font-size:.87rem;line-height:1.75;color:var(--ink)}
 .work-context{font-size:.86rem;line-height:1.8;margin-top:8px;color:var(--muted)}
-.primary-work strong{font-weight:700}
-.supporting-work .work-context{font-size:.8rem}
 .advisory-v2 .case-details{margin-top:30px;border:1px solid var(--line);background:var(--bg)}
 .case-panel-toolbar{position:sticky;top:var(--header-height);z-index:12;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px;min-height:52px;background:var(--bg);border-bottom:1px solid var(--line)}
 .case-panel-toolbar>span{font-size:.8rem;color:var(--muted)}
@@ -1431,10 +1429,9 @@ html[dir="rtl"] .advisory-v2 .contact-info a{align-self:flex-start}
  .situations li{padding:11px 0;gap:10px}
  .advisory-v2 .situations p{font-size:.95rem}
  .advisory-v2 .work-cards{gap:20px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
- .advisory-v2 .work-card strong{font-size:.9rem}
+ .advisory-v2 .work-card strong{font-weight:700;font-size:.9rem}
  .advisory-v2 .work-card small{font-size:.8rem}
  .work-context{font-size:.8rem;line-height:1.8}
- .supporting-work .work-context{font-size:.78rem}
  .advisory-v2 .case .shell{padding-inline:16px}
  .advisory-v2 .case-grid{grid-template-columns:1fr;gap:18px!important}
  .advisory-v2 .case-art img{max-height:220px!important}
@@ -1468,10 +1465,6 @@ html[dir="rtl"] .advisory-v2 .contact-info a{align-self:flex-start}
  .reveal{opacity:1!important;transform:none!important}
 }
 /* Progressive detail keeps the executive overview concise. */
-.supporting-evidence{margin-top:22px;border-top:1px solid var(--line)}
-.supporting-evidence>summary{padding:16px 0;font-size:.95rem;line-height:1.8;font-weight:600}
-.supporting-evidence .work-cards{padding-top:10px}
-.supporting-evidence .work-thumbnail{max-width:180px;align-self:center}
 .framework-disclosure{margin-top:26px;border-block:1px solid var(--line)}
 .framework-disclosure>.framework-heading{margin:0;padding:18px 0;cursor:pointer}
 .framework-disclosure summary h3::after{content:'+';display:inline-block;margin-inline-start:14px;color:var(--ink)}
@@ -1481,7 +1474,6 @@ html[dir="rtl"] .advisory-v2 .contact-info a{align-self:flex-start}
 .signature-detail>summary{font-size:.92rem;padding:16px 0;line-height:1.8;font-weight:600}
 .advisory-v2 .signature-detail .signature-contrast{margin-top:0}
 @media(max-width:900px){
- .supporting-evidence .work-thumbnail{max-width:120px}
  .framework-disclosure>.framework-heading{gap:6px;padding-block:16px}
  .framework-disclosure .framework-heading h3{font-size:1.02rem}
  .signature-detail{margin-top:18px}

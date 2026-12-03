@@ -657,7 +657,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   "This is a focused account of the creative work. User acquisition and commercial uplift have not been established here.": "این روایت محدود به کار خلاقهٔ مشخص است؛ جذب کاربر و رشد تجاری در آن به‌عنوان نتیجهٔ تأییدشده گزارش نمی‌شود.",
   "Selected evidence": "شواهد منتخب",
   "Decisions made tangible.": "وقتی نگاه، به تصمیم و اقدام می‌رسد.",
-  "Three primary cases, with three complementary perspectives. Explore the problem, contribution and evidence behind each.": "سه کیس اصلی، همراه با سه تجربهٔ مکمل؛ مسئله، سهم شخصی و شواهد هرکدام را ببینید.",
+  "Six selected experiences. Explore the problem, contribution and evidence behind each.": "شش تجربهٔ منتخب؛ مسئله، سهم شخصی و شواهد هرکدام را ببینید.",
   "Project in focus": "روایت یک تجربه",
   "Marketing Strategy": "استراتژی مارکتینگ",
   "Marketing direction, market opportunities, growth hypotheses and strategic priorities.": "جهت مارکتینگ، فرصت‌های بازار، فرضیه‌های رشد و اولویت‌های استراتژیک.",
@@ -886,7 +886,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   ATTR_FA["Conceptual sketch of a mother and son beside a washing machine, reflecting two views of a better choice"]="اسکیس مفهومی مادر و پسر کنار ماشین لباس‌شویی؛ دو برداشت از انتخاب بهتر";
   FA["Illustrative scenario"]="مثال فرضی";
   ATTR_FA["Main navigation"]="ناوبری اصلی";
-  Object.assign(FA,{"Three complementary perspectives": "سه تجربهٔ مکمل", "Explore the distinction and a human example": "تفاوت دو نگاه و یک مثال انسانی"});
+  Object.assign(FA,{"Explore the distinction and a human example": "تفاوت دو نگاه و یک مثال انسانی"});
   // Public Azki case: owner-supplied scope; proposals remain distinct from outcomes.
   Object.assign(FA,{
   "Azki Seller · Strategic Case Study": "ازکی‌سلر · مطالعهٔ موردی استراتژیک",
