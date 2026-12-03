@@ -355,6 +355,69 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     "View project documentation in Portfolio ↗":"مستندات پروژه در پورتفولیو ↗",
     "Conceptual sketches illustrate the ideas; project documentation is linked separately.":"اسکیس‌ها تصویر مفهومی ایده‌ها هستند؛ مستندات پروژه از لینک بالا در دسترس است."
   });
+  // Approved signature copy: one semantic text node per viewport and language.
+  const signatureCopy={
+  "body1": {
+    "en": {
+      "desktop": "People don't always buy products. Sometimes, they are choosing a different way of living: more independence, caring for someone they love, greater ease, a sense of identity, or a future that has yet to arrive. For me, brand strategy begins by understanding these hidden layers.",
+      "mobile": "People buy more than products. They may be choosing independence, care, comfort, or a future not yet lived. My approach to brand strategy begins with what lies beneath that decision."
+    },
+    "fa": {
+      "desktop": "آدم‌ها همیشه فقط کالا نمی‌خرند. گاهی در حال انتخاب شکل تازه‌ای از زندگی‌اند: استقلال بیشتر، مراقبت از کسی که دوستش دارند، آسایش، هویت، یا آینده‌ای که هنوز نرسیده است. برای من، استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود.",
+      "mobile": "آدم‌ها فقط کالا نمی‌خرند؛ گاهی استقلال، محبت، آسایش یا آینده‌ای را انتخاب می‌کنند که هنوز نرسیده است. نگاه من به استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود."
+    }
+  },
+  "body2": {
+    "en": {
+      "desktop": "A storytelling brand creates a story to sell a product. A story-literate brand discovers a person's story to understand what truly matters in their life. That is where human insight, customer experience, brand narrative and strategy meet.",
+      "mobile": "A storytelling brand creates a story to sell. A story-literate brand discovers the human story to understand what truly matters."
+    },
+    "fa": {
+      "desktop": "برند قصه‌گو، قصه‌ای می‌سازد تا محصولی بفروشد؛ اما برند قصه‌فهم، قصه‌ای را کشف می‌کند تا بفهمد چه چیزی در زندگی انسان واقعاً معنا دارد. این همان جایی است که بینش انسانی، تجربه مشتری، روایت برند و استراتژی به هم می‌رسند.",
+      "mobile": "برند قصه‌گو، برای فروش محصول قصه می‌سازد؛ برند قصه‌فهم، قصه انسان را کشف می‌کند تا بفهمد چه چیزی واقعاً برای او معنا دارد."
+    }
+  },
+  "example": {
+    "en": {
+      "desktop": "A son wants to buy his mother an advanced washing machine, but she prefers a simpler model. On the surface, they are choosing between products. Beneath that, his desire to care for her may be meeting her need for independence. A story-literate approach notices this before recommending anything.",
+      "mobile": "A son prefers an advanced washing machine; his mother wants a simpler one. Behind the product choice may be two different ideas of care and independence."
+    },
+    "fa": {
+      "desktop": "پسری می‌خواهد برای مادرش ماشین لباس‌شویی پیشرفته‌ای بخرد، اما مادر مدل ساده‌تری را ترجیح می‌دهد. اختلاف در ظاهر بر سر دو محصول است؛ شاید در لایه عمیق‌تر، مراقبت پسر با نیاز مادر به استقلال روبه‌رو شده است. قصه‌فهمی یعنی پیش از توصیه‌کردن، این تفاوت را دیدن.",
+      "mobile": "پسر لباس‌شویی پیشرفته‌تری می‌خواهد؛ مادر مدل ساده‌تر را. پشت تفاوت دو محصول، شاید دو معنای متفاوت از مراقبت و استقلال باشد."
+    }
+  },
+  "connection": {
+    "en": {
+      "desktop": "This is not a standalone service. It is part of how I think across brand strategy, human insight, customer experience, narrative architecture and creative strategy.",
+      "mobile": "This lens shapes my work across brand strategy, human insight, customer experience and narrative architecture."
+    },
+    "fa": {
+      "desktop": "این یک سرویس جداگانه نیست؛ بخشی از شیوه فکر من در استراتژی برند، شناخت انسان، تجربه مشتری، معماری روایت و استراتژی خلاق است.",
+      "mobile": "این نگاه، در استراتژی برند، بینش انسانی، تجربه مشتری و معماری روایت جریان دارد."
+    }
+  }
+};
+  Object.assign(FA,{
+  "A Distinctive Lens": "لنز متمایز",
+  "Behind every choice, there is a story.": "پشت هر انتخاب، یک قصه است.",
+  "From a Storytelling Brand to a Story-Literate Brand": "از برند قصه‌گو تا برند قصه‌فهم",
+  "People don't always buy products. Sometimes, they are choosing a different way of living: more independence, caring for someone they love, greater ease, a sense of identity, or a future that has yet to arrive. For me, brand strategy begins by understanding these hidden layers.": "آدم‌ها همیشه فقط کالا نمی‌خرند. گاهی در حال انتخاب شکل تازه‌ای از زندگی‌اند: استقلال بیشتر، مراقبت از کسی که دوستش دارند، آسایش، هویت، یا آینده‌ای که هنوز نرسیده است. برای من، استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود.",
+  "A storytelling brand creates a story to sell a product. A story-literate brand discovers a person's story to understand what truly matters in their life. That is where human insight, customer experience, brand narrative and strategy meet.": "برند قصه‌گو، قصه‌ای می‌سازد تا محصولی بفروشد؛ اما برند قصه‌فهم، قصه‌ای را کشف می‌کند تا بفهمد چه چیزی در زندگی انسان واقعاً معنا دارد. این همان جایی است که بینش انسانی، تجربه مشتری، روایت برند و استراتژی به هم می‌رسند.",
+  "Storytelling Brand": "برند قصه‌گو",
+  "Creates a story to sell a product.": "قصه‌ای می‌سازد تا محصولی بفروشد.",
+  "Story-Literate Brand": "برند قصه‌فهم",
+  "Understands the human story to uncover the meaning behind a choice.": "قصه زندگی انسان را می‌فهمد تا معنای انتخابش را کشف کند.",
+  "A human moment": "یک موقعیت انسانی",
+  "A son wants to buy his mother an advanced washing machine, but she prefers a simpler model. On the surface, they are choosing between products. Beneath that, his desire to care for her may be meeting her need for independence. A story-literate approach notices this before recommending anything.": "پسری می‌خواهد برای مادرش ماشین لباس‌شویی پیشرفته‌ای بخرد، اما مادر مدل ساده‌تری را ترجیح می‌دهد. اختلاف در ظاهر بر سر دو محصول است؛ شاید در لایه عمیق‌تر، مراقبت پسر با نیاز مادر به استقلال روبه‌رو شده است. قصه‌فهمی یعنی پیش از توصیه‌کردن، این تفاوت را دیدن.",
+  "This is not a standalone service. It is part of how I think across brand strategy, human insight, customer experience, narrative architecture and creative strategy.": "این یک سرویس جداگانه نیست؛ بخشی از شیوه فکر من در استراتژی برند، شناخت انسان، تجربه مشتری، معماری روایت و استراتژی خلاق است.",
+  "Observe": "مشاهده",
+  "Understand": "فهم",
+  "Interpret": "تفسیر",
+  "Design": "طراحی"
+});
+  ATTR_FA["Conceptual sketch of a mother and son beside a washing machine, reflecting two views of a better choice"]="اسکیس مفهومی مادر و پسر کنار ماشین لباس‌شویی؛ دو برداشت از انتخاب بهتر";
+  FA["Illustrative scenario"]="مثال فرضی";
   const textNodes=[];
   const originalText=new WeakMap();
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){
@@ -385,7 +448,8 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     textNodes.forEach(node=>{
       const orig=originalText.get(node);
       const key=orig.trim();
-      const repl=faMode?(FA[key]??key):key;
+      const signatureVariant=signatureCopy[node.parentElement?.dataset.signatureCopy];
+      const repl=signatureVariant?signatureVariant[faMode?"fa":"en"][mobileLayout.matches?"mobile":"desktop"]:(faMode?(FA[key]??key):key);
       node.nodeValue=preserveSpace(orig,repl);
     });
     attrEls.forEach(el=>{
@@ -401,6 +465,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     if(store) try{localStorage.setItem("mm-lang",lang)}catch(e){}
   }
   document.querySelectorAll("[data-lang-toggle]").forEach(btn=>btn.addEventListener("click",()=>setLanguage(document.documentElement.lang==="fa"?"en":"fa")));
+  mobileLayout.addEventListener("change",()=>setLanguage(document.documentElement.lang,false));
   let saved="en";
   try{saved=localStorage.getItem("mm-lang")||"en"}catch(e){}
   setLanguage(saved,false);

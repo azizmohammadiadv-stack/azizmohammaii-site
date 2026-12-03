@@ -1230,7 +1230,38 @@ html[dir] .brand{
 .work-card small{font-size:.85rem;line-height:1.65;color:var(--muted);margin-top:4px}
 .work-card:hover strong{text-decoration:underline;text-underline-offset:5px}
 .work-card:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.signature-thinking{padding:54px 0;border-block:1px solid var(--line);scroll-margin-top:90px}
+.signature-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}
+html[dir] body .signature-thinking h2{font-size:clamp(1.7rem,2.7vw,2.25rem)!important;line-height:1.55!important;margin:14px 0 8px}
+.signature-thinking p{font-size:1rem;line-height:1.9;margin:12px 0 0}
+.signature-thinking .signature-subtitle{color:var(--ink);font-size:1.13rem;margin:0 0 22px}
+.signature-art{margin:0;min-width:0}
+.signature-art img{width:100%;height:auto;max-height:430px;object-fit:contain}
+.signature-contrast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;border-block:1px solid var(--line);padding:24px 0;margin-top:30px}
+.signature-thinking h3{font-size:1.17rem;line-height:1.7;margin:0;color:var(--ink)}
+.signature-contrast>div+div{border-inline-start:1px solid var(--line);padding-inline-start:36px}
+.signature-contrast>div+div h3{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:7px}
+.signature-contrast p{margin-top:6px}
+.signature-reflection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:26px}
+.signature-example{border-inline-start:2px solid var(--gold);padding-inline-start:20px}
+.signature-note{display:block;color:var(--muted);font-size:.8rem;margin-top:8px}
+.signature-method{display:flex;flex-wrap:wrap;gap:8px 0;list-style:none;padding:0;margin:0;color:var(--ink);font-size:.92rem;line-height:1.8}
+.signature-method li{display:flex;align-items:center}
+.signature-method li+li::before{content:'→';padding-inline:10px;color:var(--gold)}
+html[dir="rtl"] .signature-method li+li::before{content:'←'}
+.signature-connection>p{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 @media(max-width:900px){
+  .signature-thinking{padding-block:30px}
+  .signature-intro,.signature-reflection{grid-template-columns:1fr;gap:22px}
+  html[dir] body .signature-thinking h2{font-size:clamp(1.4rem,5.4vw,1.8rem)!important}
+  .signature-thinking .signature-subtitle{font-size:1.02rem;margin-bottom:16px}
+  .signature-art{width:100%;max-width:320px;margin-inline:auto}
+  .signature-art img{max-height:280px}
+  .signature-contrast{grid-template-columns:1fr;gap:18px;padding-block:20px;margin-top:22px}
+  .signature-contrast>div+div{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:18px}
+  .signature-reflection{margin-top:22px}
+  .signature-method{font-size:.85rem}
+  .signature-method li+li::before{padding-inline:7px}
   .work-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
   .work-card{padding:0 0 14px}
   .work-card strong{font-size:.9rem;margin-top:4px}
