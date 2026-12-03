@@ -71,7 +71,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     openCases?.focus({preventScroll:true});
     moveTo('#work',false);
   });
-  document.querySelectorAll('.work-link').forEach(a=>a.addEventListener('click',(e)=>{
+  document.querySelectorAll('.work-link,.work-card').forEach(a=>a.addEventListener('click',(e)=>{
     const href=a.getAttribute('href');
     if(caseTargets.has(href)){e.preventDefault();navigateCase(href);}
   }));
