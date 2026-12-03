@@ -7,24 +7,14 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   const closeCases=document.getElementById('closeCases');
   const caseTargets=new Set(['#nikan','#nikan365','#hamrah','#khanoumi','#baman','#azki','#caseDetails']);
   const mobileLayout=window.matchMedia('(max-width: 900px)');
-  const disclosures=[...document.querySelectorAll('details.mobile-section,details.case-disclosure')];
-  const featherSection=document.getElementById('simorgh')?.closest('details');
-  const featherAnchor=document.createComment('Original feather section position');
-  featherSection?.before(featherAnchor);
   const revealAncestors=el=>{
     for(let parent=el?.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
   };
-  const syncMobileLayout=()=>{
-    const storySection=document.getElementById('story')?.closest('details');
-    if(featherSection){
-      if(mobileLayout.matches && storySection)storySection.after(featherSection);
-      else featherAnchor.after(featherSection);
-    }
-    disclosures.forEach(el=>el.open=!mobileLayout.matches);
-    if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target)revealAncestors(target);}
-  };
-  syncMobileLayout();
-  mobileLayout.addEventListener('change',syncMobileLayout);
+  const header=document.querySelector('header');
+  if(header && 'ResizeObserver' in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--header-height',`${header.offsetHeight}px`)).observe(header);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && links?.classList.contains('open')){links.classList.remove('open');menu?.setAttribute('aria-expanded','false');menu?.focus();}
+  });
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href^="#"]');
     if(!link)return;
@@ -46,32 +36,40 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   });
   const showCases=(targetId='#caseDetails',focus=true)=>{
     if(!caseDetails || !caseTargets.has(targetId))return;
-    caseDetails.querySelectorAll('img[data-src]').forEach(img=>{if(!img.getAttribute('src'))img.src=img.dataset.src;});
+    const target=document.querySelector(targetId==='#caseDetails'?'#nikan':targetId);
+    const selected=target?.closest('.case-disclosure');
+    if(!selected)return;
+    caseDetails.querySelectorAll('.case-disclosure').forEach(el=>{el.hidden=el!==selected;el.open=el===selected;});
+    selected.querySelectorAll('img[data-src]').forEach(img=>{if(!img.getAttribute('src'))img.src=img.dataset.src;});
     caseDetails.hidden=false;
-    const target=document.querySelector(targetId);
-    if(targetId!=='#caseDetails'){
-      if(mobileLayout.matches)caseDetails.querySelectorAll('details.case-disclosure').forEach(el=>el.open=false);
-      revealAncestors(target);
-    }
-    moveTo(targetId,focus);
+    revealAncestors(target);
+    moveTo(`#${target.id}`,focus);
   };
   const navigateCase=(target)=>{
     if(!caseTargets.has(target))return;
     if(location.hash!==target)history.pushState(null,'',target);
     showCases(target);
   };
-  closeCases?.addEventListener('click',()=>{
+  const hideCases=()=>{
     const returnLink=activeCaseLink||[...document.querySelectorAll('.work-card')].find(link=>link.getAttribute('href')===location.hash)||document.querySelector('.work-card');
     if(caseDetails)caseDetails.hidden=true;
     history.replaceState(null,'','#work');
+    revealAncestors(returnLink);
     returnLink?.focus({preventScroll:true});
     moveTo('#work',false);
-  });
+  };
+  closeCases?.addEventListener('click',hideCases);
+  document.querySelectorAll('[data-close-case]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();hideCases();}));
   document.querySelectorAll('.work-link,.work-card').forEach(a=>a.addEventListener('click',(e)=>{
     const href=a.getAttribute('href');
     if(caseTargets.has(href)){e.preventDefault();activeCaseLink=a;navigateCase(href);}
   }));
-  const restoreCase=()=>{const target=document.getElementById(location.hash.slice(1));if(target)revealAncestors(target);if(caseTargets.has(location.hash))showCases(location.hash,false);};
+  const restoreCase=()=>{
+    const target=document.getElementById(location.hash.slice(1));
+    if(target)revealAncestors(target);
+    if(caseTargets.has(location.hash))showCases(location.hash,false);
+    else if(caseDetails)caseDetails.hidden=true;
+  };
   window.addEventListener('hashchange',restoreCase);
   window.addEventListener('popstate',restoreCase);
   restoreCase();
@@ -274,40 +272,484 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
 
 (() => {
   const FA={
-    "Narrative Architect":"معمار روایت",
-    "The story behind the feather":"قصهٔ پر سیمرغ",
-    "Narrative & background":"معمار روایت؛ قصه و مسیر من",
-    "Enter directly":"ورود مستقیم",
-    "Start a conversation":"شروع گفت‌وگو",
-    "In your first message, share the question or decision on your mind and a little context about your business.":"در پیام اول، سؤال یا تصمیمی را که ذهنتان را درگیر کرده، همراه با توضیح کوتاهی درباره کسب‌وکارتان بفرستید.",
-    "Screenwriting sharpened the way I look at motivation, conflict, contradiction and the gap between what people say and what they do.":"فیلمنامه‌نویسی نگاهم را به انگیزه، کشمکش، تناقض و فاصله میان حرف و عمل آدم‌ها دقیق‌تر کرد.",
-    "PORTFOLIO ↗":"پورتفولیو ↗","Why the feather":"قصهٔ پر",
-    "Story & About":"قصه و مسیر من",
-    "The Simorgh feather":"قصهٔ پر سیمرغ",
-    "If the work gets stuck, burn the feather.":"اگر کار گره خورد، پر را آتش بزنید.",
-    "In the Shahnameh, the Simorgh gives Zal a few feathers from her plumage and tells him: when you need me, burn one — and I will come.":"در شاهنامه، سیمرغ هنگام خداحافظی با زال چند پر از بال خود به او می‌دهد و می‌گوید: هر وقت به یاری نیاز داشتی، یکی را در آتش بینداز؛ من خواهم آمد.",
-    "The feather on this site comes from that story. If your business reaches a knot — a complex problem, a difficult decision, or a question that refuses to go away — burn the feather.":"پر این سایت از همان قصه آمده است. اگر در کسب‌وکارتان با مسئله‌ای پیچیده، تصمیمی دشوار یا گرهی روبه‌رو شدید که راهش روشن نیست، پر را آتش بزنید.",
-    "I come for those moments.":"من برای همین لحظه‌ها می‌آیم.",
-    "Burn the feather":"پر را آتش بزنید",
-    "Start with the real problem.":"از خودِ مسئله شروع کنیم.",
-    "The problem you see may not be the problem you have. I help business leaders find what actually deserves attention before teams spend time, energy and budget solving the wrong thing.":"مسئله‌ای که می‌بینیم، همیشه همان مسئله‌ای نیست که واقعاً داریم. من به مدیران کسب‌وکار کمک می‌کنم قبل از اینکه تیم‌ها وقت، انرژی و بودجه را صرف حلِ مسئلهٔ اشتباه کنند، بفهمند واقعاً چه چیزی ارزش توجه دارد.",
-    "What is actually happening?":"واقعاً چه اتفاقی دارد می‌افتد؟",
-    "What is the real problem?":"مسئلهٔ واقعی چیست؟",
-    "What deserves action now?":"الان واقعاً کجا باید دست‌به‌کار شد؟",
-    "How does the direction stay clear?":"چطور مسیر روشن می‌ماند؟",
-    "You don’t need the answer to start.":"برای شروع لازم نیست جواب را بدانید.",
-    "You need the right question.":"سؤالِ درست را لازم دارید.",
-    "Ongoing context, sharper conversations and decision support beside the leadership team.":"همراهیِ مستمر برای فهمِ عمیق‌ترِ زمینه، گفت‌وگوهای دقیق‌تر و تصمیم‌گیری بهتر کنار تیم رهبری.",
-    "Focused work around brand, positioning, customer experience, human insight or communication.":"یک همکاریِ متمرکز حول برند، جایگاه‌یابی، تجربهٔ مشتری، بینش انسانی یا ارتباطات.",
-    "Four lenses":"چهار زاویه برای دیدن مسئله",
-    "Business":"کسب‌وکار",
-    "Human":"انسان",
-    "Brand & Experience":"برند و تجربه",
-    "Narrative":"روایت",
-    "Story & About":"قصه و مسیر من",
-    "View detailed cases":"دیدن جزئیات تجربه‌ها",
-    "Hide detailed cases":"بستن جزئیات تجربه‌ها",
-"Mohammadmahdi Azizmohammadi — Advisory":"محمدمهدی عزیزمحمدی — مشاوره استراتژیک","Light the feather to enter.":"فقط کافی‌ست پر را آتش بزنید.","MM / ADVISORY":"MM / مشاوره","MENU":"منو","Advisory":"مشاوره","Thinking":"رویکرد فکری","Work":"تجربه‌ها","Story":"قصه و روایت","About":"درباره من","Contact":"تماس","See clearly.":"واضح‌تر ببینید.","Decide better.":"بهتر تصمیم بگیرید.","I help business leaders make sense of complex problems — finding what really matters before deciding what to do next.":"من به مدیران کسب‌وکار کمک می‌کنم وسطِ مسئله‌های پیچیده، اصل ماجرا را پیدا کنند؛ قبل از این‌که برای حلِ مسئله‌ی اشتباه وقت، انرژی و بودجه بگذارند.","Brand":"برند","Customer Experience":"تجربه مشتری","Creative Strategy":"استراتژی خلاق","Human Insight":"بینش انسانی","Available for focused advisory partnerships.":"برای همکاری‌های مشاوره‌ای متمرکز، در دسترس‌ام.","Problem framing":"تعریف مسئله","The problem you see may not be the problem you have.":"مسئله‌ای که می‌بینیم، همیشه همان مسئله‌ای نیست که واقعاً داریم.","The work starts with finding the right problem.":"کار من از پیدا کردنِ مسئله‌ی درست شروع می‌شود؛ نه از عجله برای پیدا کردنِ جواب.","“Our content isn’t working.”":"«محتوای ما نتیجه نمی‌دهد.»","Maybe. Or maybe the brand has nothing meaningful to say.":"شاید. شاید هم مسئله خودِ محتوا نباشد؛ شاید برند هنوز حرف روشن و مهمی برای گفتن ندارد.","“Customers don’t trust us.”":"«مشتری‌ها به ما اعتماد ندارند.»","Maybe it’s communication. Or maybe the experience is telling a different story.":"شاید مشکل از چیزی باشد که می‌گوییم؛ شاید هم تجربه‌ای که مشتری از ما می‌گیرد، با حرف‌هایمان هم‌خوان نیست.","“Sales are slowing down.”":"«سرعت فروش پایین آمده.»","Advertising may be part of it. More advertising may not be the answer.":"تبلیغات شاید بخشی از راه‌حل باشد؛ اما جوابِ هر افت فروشی، تبلیغات بیشتر نیست.","“Our brand feels inconsistent.”":"«برندمان یکدست نیست.»","Maybe there is no shared direction behind the decisions.":"شاید مشکل از اجرا نباشد؛ شاید تصمیم‌ها از یک جهت و منطق مشترک نمی‌آیند.","A senior second brain for complex decisions.":"یک هم‌فکرِ ارشد برای وقت‌هایی که تصمیم ساده نیست.","My focus is the problem, the direction and the decisions. Internal teams and specialist partners bring them to life.":"من روی فهمِ مسئله، روشن‌کردنِ مسیر و بهترشدنِ تصمیم‌ها تمرکز می‌کنم؛ اجرا را تیم داخلی و متخصصان هر حوزه پیش می‌برند.","Strategic Advisory":"مشاوره استراتژیک","Independent perspective for complex questions, decisions and problem framing.":"یک نگاه مستقل برای سؤال‌های سخت، تصمیم‌های مهم و وقت‌هایی که هنوز خودِ مسئله هم کاملاً روشن نیست.","Strategic Partnership":"همراهی استراتژیک","An ongoing relationship built around deeper context, strategic conversations and decision support.":"یک همکاری مستمر برای فهم عمیق‌تر کسب‌وکار، گفت‌وگوی استراتژیک و همراهی در تصمیم‌های کلیدی.","Strategic Transformation":"تحول استراتژیک","A focused engagement around a defined challenge: brand, positioning, CX, insight or communication transformation.":"یک همکاری متمرکز برای یک چالش مشخص؛ از برند و جایگاه‌یابی تا تجربه مشتری، بینش یا بازطراحی ارتباطات.","Advisory philosophy":"فلسفه همکاری","The seat beside the decision-maker.":"جای من کنارِ تصمیم‌گیرنده است.","Close enough to understand the context. Independent enough to see it differently.":"آن‌قدر نزدیک که مسئله را از داخل بفهمم؛ آن‌قدر مستقل که اسیر عادت‌ها و پیش‌فرض‌های داخل سازمان نشوم.","There is room for independent thinking.":"برای نگاه مستقل جا باشد.","Decision-makers are part of the conversation.":"خودِ تصمیم‌گیرنده پای گفت‌وگو باشد.","There is a capable team around the work.":"تیمی باشد که بتواند تصمیم را به اجرا برساند.","Questions matter as much as answers.":"سؤالِ درست به اندازه جوابِ درست اهمیت داشته باشد.","Clarity matters more than activity.":"وضوح از شلوغی و حجمِ کار مهم‌تر باشد.","I don’t sit above the team.":"بالای سرِ تیم نمی‌ایستم.","I sit beside the problem.":"کنارِ مسئله می‌ایستم.","I start with the question, not the answer.":"من از سؤال شروع می‌کنم، نه از جوابِ آماده.","The useful part of strategy often happens before the solution: seeing what is actually happening and framing the problem clearly enough to make a better decision.":"بخش مهمِ استراتژی قبل از رسیدن به راه‌حل اتفاق می‌افتد: اول باید بفهمیم واقعاً چه خبر است، بعد مسئله را درست تعریف کنیم؛ تازه آن‌وقت می‌شود تصمیم بهتری گرفت.","SEE":"دیدن","What’s actually happening?":"واقعاً چه اتفاقی دارد می‌افتد؟","UNDERSTAND":"فهمیدن","Why is it happening?":"چرا این اتفاق می‌افتد؟","FRAME":"تعریف مسئله","What’s the real problem?":"اصلِ مسئله چیست؟","DECIDE":"تصمیم","What deserves action?":"کجا واقعاً باید دست‌به‌کار شد؟","GUIDE":"هدایت","How does direction stay clear?":"چطور مسیر را در ادامه روشن نگه داریم؟","Four lenses":"چهار زاویه برای دیدنِ مسئله","From a complex world to a clearer path.":"از دلِ پیچیدگی، به یک مسیر روشن‌تر.","Business":"کسب‌وکار","Reality.":"واقعیت.","Human":"انسان","Behavior.":"رفتار.","Brand & Experience":"برند و تجربه","Perception.":"برداشت.","Narrative":"روایت","Meaning.":"معنا.","Working together":"شیوهٔ همکاری","Bring me the problem.":"مسئله را بیاورید؛ از همان‌جا شروع می‌کنیم.","You’re dealing with a real, non-obvious business question.":"با یک مسئلهٔ واقعی و نه‌چندان بدیهی در کسب‌وکارتان طرف هستید.","You need sharper framing before faster execution.":"قبل از سریع‌تر عمل‌کردن، باید مسئله را دقیق‌تر و روشن‌تر ببینید.","You value both strategy and action.":"هم کیفیتِ فکر برایتان مهم است، هم کیفیتِ اجرا.","You’re open to seeing the situation differently.":"آماده‌اید وضعیت را از زاویه‌ای تازه ببینید.","“Sometimes clarity begins with one good question.”":"«بعضی وقت‌ها وضوح، از یک سؤال درست شروع می‌شود.»","How I work":"شیوهٔ همکاری","Start with the real problem.":"از خودِ مسئله شروع کنیم.","You don’t need a finished brief.":"لازم نیست با بریفِ آماده بیایید.","Bring the question that keeps circling back.":"همان سؤالی را بیاورید که مدام برمی‌گردد و هنوز جواب روشنی ندارد.","We frame it, challenge it and decide what actually deserves action.":"با هم بازش می‌کنیم، فرض‌ها را به چالش می‌کشیم و مشخص می‌کنیم واقعاً کجا باید دست‌به‌کار شد.","Then your team can move with a clearer direction.":"بعد تیم شما می‌تواند با مسیر روشن‌تری جلو برود.","“You don’t need the answer to start. You need the right question.”":"«برای شروع لازم نیست جواب را بدانید؛ کافی‌ست سؤالِ درست را روی میز بگذارید.»","Storytelling & cinema":"قصه‌گویی و سینما","Stories taught me something strategy couldn’t.":"قصه‌گویی چیزهایی به من یاد داد که استراتژی به‌تنهایی نمی‌توانست.","People want things. Fear things. Resist things. Contradict themselves. Change their minds. Businesses are made of those same people.":"آدم‌ها چیزی می‌خواهند، از چیزی می‌ترسند، مقاومت می‌کنند، با خودشان تناقض دارند و نظرشان عوض می‌شود. همین آدم‌ها هستند که کسب‌وکارها را می‌سازند.","Human behavior, under pressure.":"رفتارِ آدم‌ها، وقتی پای فشار و انتخاب وسط است.","Screenwriting sharpened the way I look at motivation, conflict, contradiction, emotional pacing and the gap between what people say and what they do.":"فیلمنامه‌نویسی باعث شده دقیق‌تر به انگیزه، تعارض، تناقض، ریتم احساسی و فاصله‌ی میان حرف و رفتارِ آدم‌ها نگاه کنم.","I didn’t get here in a straight line.":"مسیر حرفه‌ای من هیچ‌وقت خطِ مستقیم نبوده.","Engineering taught me systems. Field sales taught me real customers. Marketing taught me markets. Brand taught me meaning. CX taught me experience. Screenwriting taught me human motivation.":"مهندسی به من نگاهِ سیستمی داد. فروش میدانی، مواجهه‌ی واقعی با مشتری و جوابِ رد. بازاریابی، بازار و رقابت. برند، معنا. تجربه مشتری، فاصله‌ی وعده تا واقعیت. و فیلمنامه‌نویسی، فهمِ عمیق‌ترِ انگیزه‌ی آدم‌ها.","Engineering":"مهندسی","Systems and industrial reality.":"نگاه سیستمی و واقعیتِ صنعت.","Field Sales":"فروش میدانی","Real customers and real rejection.":"مشتری واقعی، مذاکره واقعی و جوابِ رد واقعی.","Marketing":"بازاریابی","Markets and attention.":"بازار، رقابت و جلبِ توجه.","The distance between promise and reality.":"فاصله‌ی وعده تا واقعیت.","Screenwriting":"فیلمنامه‌نویسی","Motivation, conflict and contradiction.":"انگیزه، تعارض و تناقض.","Selected work":"چند تجربه منتخب","Six stories.":"شش تجربه.","One way of thinking.":"یک شیوه‌ی نگاه.","Less about what was produced. More about what changed in the way the problem was seen.":"اینجا بیشتر از خودِ خروجی، روی تغییری تمرکز کرده‌ام که در تعریفِ مسئله و مسیرِ تصمیم اتفاق افتاد.","Nikan Hospitals":"بیمارستان‌های نیکان","Brand → Experience":"از برند تا تجربه","Nikan365":"نیکان ۳۶۵","Visit → Relationship":"از مراجعه تا رابطه","Hamrah Mechanic":"همراه مکانیک","Trust → Familiarity":"از اعتماد تا آشنایی","Khanoumi":"خانومی","Campaign → Participation":"از کمپین تا مشارکت","Baman":"بامن","Product → Relevance":"از محصول تا ارتباط با زندگیِ آدم‌ها","Azki Seller":"ازکی‌سلر","Communication → Trust → Activation → Growth":"ارتباطات ← اعتماد ← شروع همکاری ← رشد","Selected case":"تجربه منتخب","Signal":"آنچه دیدیم","Nikan was investing across brand, marketing, content, digital products and patient-facing touchpoints.":"نیکان هم‌زمان روی برند، بازاریابی، محتوا، محصولات دیجیتال و تجربه‌ی بیمار سرمایه‌گذاری می‌کرد.","Real problem":"مسئله واقعی","The brand wasn’t only being communicated. It was being experienced.":"برند فقط چیزی نبود که می‌گفتیم؛ بیمار آن را در تمام نقاط تماس تجربه می‌کرد.","Direction":"مسیر","From Brand Management to Brand Experience.":"از مدیریتِ برند به مدیریتِ تجربه‌ی برند.","Role":"نقش","Manager — Branding, Marketing & CX":"مدیر برند، بازاریابی و تجربه‌ی مشتری","Contribution":"نقش من","Led the shift from brand communication toward a broader patient-experience system.":"مسیر را از «ارتباطات برند» به سمتِ طراحی و مدیریتِ یکپارچه‌ترِ تجربه‌ی بیمار بردم.","digital healthcare platforms":"پلتفرم سلامت دیجیتال","500K+":"بیش از ۵۰۰ هزار","users in the Nikan365 ecosystem":"کاربر در اکوسیستم نیکان ۳۶۵","Brand → CX":"از برند به تجربه‌ی مشتری","a broader experience system":"نگاهی یکپارچه‌تر به تجربه‌ی بیمار","A patient’s relationship with a hospital is usually concentrated around a visit.":"رابطه‌ی بیمار با بیمارستان معمولاً حولِ همان مراجعه شکل می‌گیرد و خیلی زود تمام می‌شود.","The opportunity wasn’t just to digitize the visit. It was to extend the relationship beyond it.":"فرصت فقط دیجیتال‌کردنِ فرایندِ مراجعه نبود؛ می‌شد رابطه‌ی بیمار و بیمارستان را بعد از مراجعه هم ادامه داد.","From a digital platform to an ongoing patient relationship.":"از یک سرویس دیجیتال به رابطه‌ای مداوم با بیمار.","Helped shape Nikan365 as an ongoing patient-relationship layer within the wider digital ecosystem.":"در شکل‌گیری نیکان ۳۶۵ به‌عنوان بخشی از اکوسیستم دیجیتال نیکان برای حفظِ ارتباطِ مستمر با بیمار نقش داشتم.","users across the ecosystem":"کاربر در اکوسیستم","digital platforms in the wider transformation":"پلتفرم دیجیتال در این مسیر","continuity beyond the hospital encounter":"ادامه‌ی ارتباط پس از مراجعه","Buying and selling a car is high-friction: significant money, asymmetric information and fragile trust.":"خریدوفروش خودرو پرتنش است: پای پولِ زیادی در میان است، اطلاعاتِ دو طرف برابر نیست و اعتماد به‌سادگی آسیب می‌بیند.","Trust wasn’t only a rational issue. It was a relationship issue.":"اعتماد فقط با عدد و استدلال ساخته نمی‌شد؛ جنسِ رابطه هم باید عوض می‌شد.","From an automotive service to a familiar companion — «آشنا».":"از یک سرویسِ خودرو به یک همراهِ آشنا و قابل‌اعتماد: «آشنا».","Creative Director":"مدیر خلاقیت","Led creative direction, cultural reframing and brand storytelling around familiarity and trust.":"جهتِ خلاقه، بازتعریفِ مفهومِ «آشنایی» و روایتِ برند حول اعتماد را هدایت کردم.","+50%":"بیش از ۵۰٪","social audience growth recorded for the period":"رشد مخاطبان شبکه‌های اجتماعی در آن دوره","the cultural framing of familiarity":"بازتعریفِ فرهنگیِ «آشنایی»","a more human relationship model":"رابطه‌ای انسانی‌تر با مخاطب","Beauty is emotionally rich, yet communication can collapse into offers, products and promotional messages.":"دنیای زیبایی پر از احساس، هویت و میل است؛ اما ارتباطاتش خیلی راحت می‌تواند به محصول، تخفیف و پیامِ تبلیغاتی خلاصه شود.","The opportunity wasn’t simply to make campaigns more visible. It was to give people something to enter.":"هدف فقط این نبود که کمپین بیشتر دیده شود؛ می‌خواستیم مخاطب بتواند واردِ تجربه شود و در آن نقش داشته باشد.","From campaign communication to participatory brand experience.":"از یک کمپینِ یک‌طرفه به تجربه‌ای مشارکتی از برند.","Led campaign concepts, participatory ideas and phygital experiences across the brand.":"ایده و جهتِ خلاقِ کمپین‌ها، ایده‌های مشارکتی و تجربه‌های فیجیتالِ برند را هدایت کردم.","+30%":"بیش از ۳۰٪","sales lifts on campaign work, recorded for the period":"رشد فروش در کمپین‌های منتخب","Audience → Participant":"از مخاطب به مشارکت‌کننده","interaction over one-way messaging":"تعامل به‌جای پیامِ یک‌طرفه","Phygital":"فیجیتال","physical + digital participation":"ترکیب تجربه‌ی فیزیکی و دیجیتال","Digital financial products can be useful and still feel distant.":"یک محصول مالیِ دیجیتال ممکن است مفید باشد، اما هنوز برای آدم‌ها دور از زندگیِ واقعی‌شان به نظر برسد.","The gap wasn’t only between product and communication. It was between product logic and human relevance.":"فاصله فقط میان محصول و ارتباطات نبود؛ محصول هنوز دلیلِ کافی برای مهم‌بودن در زندگیِ کاربر نداشت.","From product communication to meaningful use.":"از توضیحِ محصول به پیدا کردنِ یک دلیلِ واقعی برای استفاده.","Creative Mind Lead":"رهبر ایده‌پردازی خلاق","Connected product communication with relevance, acquisition and growth-oriented creative work.":"ارتباطاتِ محصول را به نیازِ واقعیِ کاربر، جذب و ایده‌های رشد پیوند دادم.","+17%":"بیش از ۱۷٪","app-user growth from targeted campaigns":"رشد کاربران اپلیکیشن با کمپین‌های هدفمند","Creative × Growth":"خلاقیت × رشد","product communication linked to acquisition":"پیوندِ ارتباطات محصول با جذبِ کاربر","a more human reason to matter":"دلیلی ملموس‌تر و انسانی‌تر برای انتخابِ محصول","Flagship case · Azki Seller":"تجربه محوری · ازکی‌سلر","Communication was only the surface.":"ارتباطات فقط نوکِ مسئله بود.","The first problem wasn’t awareness. It was confidence.":"مسئله‌ی اول دیده‌شدن نبود؛ اطمینان بود.","Seller hesitation appeared around customer ownership, renewal, data, operational reliability and business value.":"تردیدِ فروشنده‌ها دورِ چند سؤال می‌چرخید: مشتری برای چه کسی می‌ماند؟ تمدید چه می‌شود؟ داده‌ها چقدر امن‌اند؟ عملیات چقدر قابل‌اتکاست؟ و در نهایت، این همکاری واقعاً چه ارزشی دارد؟","Supervisor Brand & Marketing Communications":"سرپرست ارتباطات برند و بازاریابی","Built the problem frame, trust architecture, seller lifecycle and growth-system direction.":"صورتِ مسئله، معماریِ اعتماد، مسیرِ رشدِ فروشنده و جهتِ کلیِ سیستم رشد را طراحی کردم.","Trust architecture":"معماری اعتماد","Don’t say “trust us.”":"فقط نگوییم «به ما اعتماد کنید».","Make trust inspectable.":"اعتماد را با شواهد نشان بدهیم، نه با ادعا.","Product Truth":"واقعیت محصول","Customer ownership · Renewal · Data · Rules":"مالکیت مشتری · تمدید · داده · قواعد","Operational Truth":"واقعیت عملیات","SLA · Issuance · Support · Problem resolution":"SLA · صدور · پشتیبانی · حل مسئله","Human Proof":"شواهد واقعی","Seller stories · Networks · Centers":"تجربه‌ی فروشنده‌ها · شبکه‌ها · مراکز","Seller journey":"مسیر فروشنده","A seller growth system.":"یک مسیرِ روشن برای رشدِ فروشنده.","DISCOVER":"آشنایی","Is this for me?":"آیا این مدل به دردِ من می‌خورد؟","TRUST":"اعتماد","Is my customer safe?":"آیا مشتری‌ام برای خودم می‌ماند؟","ACTIVATE":"شروع","Can I start?":"چقدر راحت می‌توانم شروع کنم؟","EARN":"درآمد","Does it make money?":"واقعاً برایم درآمد دارد؟","EXPAND":"گسترش","What else can I sell?":"چه چیزهای دیگری می‌توانم بفروشم؟","BUILD":"رشد","How do I grow?":"چطور کارم را بزرگ‌تر کنم؟","ADVOCATE":"توصیه","Why recommend it?":"چرا باید به بقیه پیشنهادش بدهم؟","Growth engines":"موتورهای رشد","Five growth engines.":"پنج موتور برای رشدِ فروشنده.","Seller Activation":"شروعِ کارِ فروشنده","Registration → Productive Seller":"از ثبت‌نام تا فروشنده‌ی فعال","Seller Economics":"منطقِ درآمدیِ فروشنده","Commission → Tangible Value":"از کمیسیون تا ارزشِ واقعی","Product Growth":"رشد محصول","Product × Ops × Marketing":"محصول × عملیات × بازاریابی","Business Growth":"رشد کسب‌وکار","Seller → Network → Center":"از فروشنده به شبکه و مرکز","Trust & Advocacy":"اعتماد و توصیه","Claim → Proof → Seller Voice":"از ادعا به شواهد واقعی، بعد به روایتِ خودِ فروشنده","Strategic output":"خروجی استراتژیک","The website as a Seller Decision Engine.":"وب‌سایت؛ نه فقط ویترین، بلکه ابزارِ تصمیم‌گیریِ فروشنده.","The website can do more than explain the product. It can help a seller make a decision.":"وب‌سایت فقط برای توضیحِ محصول نیست؛ باید به فروشنده کمک کند تصمیم بگیرد.","Question":"سؤال","What do I need to know?":"چه چیزهایی باید بدانم؟","Proof":"دلیل","Why should I believe it?":"چرا باید باورش کنم؟","Economics":"صرفه اقتصادی","Does it make sense?":"آیا برای من می‌صرفد؟","Opportunity":"فرصت رشد","Can this grow with me?":"آیا می‌توانم با این فرصت رشد کنم؟","Outputs":"خروجی‌ها","Seller-growth architecture · Trust-proof framework · Lifecycle & CRM direction · Website decision architecture · Claims governance · Five growth engines · Cross-functional operating model · 90-day roadmap · Creative territories.":"معماریِ رشدِ فروشنده · چارچوبِ اثباتِ اعتماد · طراحیِ چرخه‌ی عمر و CRM · معماریِ تصمیم‌گیریِ وب‌سایت · چارچوبِ مدیریتِ ادعاها · پنج موتورِ رشد · مدلِ همکاریِ بین‌تیمی · نقشه‌ی راهِ ۹۰روزه · قلمروهای خلاقه.","Azki Seller · The lesson":"ازکی‌سلر · آنچه از این تجربه یاد گرفتم","What problem framing does.":"وقتی مسئله را درست تعریف کنیم، مسیرِ راه‌حل عوض می‌شود.","What looked like a communication problem became a trust problem.":"چیزی که اول مسئله‌ی ارتباطات به نظر می‌رسید، در اصل مسئله‌ی اعتماد بود.","What looked like a trust problem became an activation problem.":"بعد معلوم شد مسئله فقط اعتماد هم نیست؛ فروشنده بعد از ثبت‌نام چطور واقعاً شروع به کار می‌کند؟","What looked like an activation problem became a growth-system problem.":"و همین سؤال ما را به مسئله‌ای بزرگ‌تر رساند: سیستمِ رشدِ فروشنده چطور باید کار کند؟","Bring me the problem.":"مسئله را بیاورید؛ از همان‌جا شروع می‌کنیم.","You don’t need a polished brief. If something in the business feels stuck, unclear, or important enough to deserve a sharper look, that’s enough to start.":"لازم نیست بریفِ بی‌نقص داشته باشید. اگر چیزی در کسب‌وکارتان گیر کرده، تصمیمی هنوز روشن نیست یا حس می‌کنید مسئلهٔ واقعی جای دیگری است، همان برای شروع کافی است.","Project-based engagements, strategic reviews and ongoing advisory are all possible.":"همکاری می‌تواند پروژه‌ای، دوره‌ای یا به‌صورت همراهیِ مستمر باشد.","Mohammadmahdi Azizmohammadi":"محمدمهدی عزیزمحمدی","Mohammadmahdi Azizmohammadi · Marketing and Brand Strategy Advisor · Story & Narrative Architect":"محمدمهدی عزیزمحمدی · مشاور استراتژی بازاریابی و برند · معمار قصه و روایت"};
+  "Narrative Architect": "معمار روایت",
+  "The story behind the feather": "قصهٔ پر سیمرغ",
+  "Narrative & background": "معمار روایت؛ قصه و مسیر من",
+  "Enter directly": "ورود مستقیم",
+  "Start a conversation": "شروع گفت‌وگو",
+  "In your first message, share the question or decision on your mind and a little context about your business.": "در پیام اول، سؤال یا تصمیمی را که ذهنتان را درگیر کرده، همراه با توضیح کوتاهی درباره کسب‌وکارتان بفرستید.",
+  "Screenwriting sharpened the way I look at motivation, conflict, contradiction and the gap between what people say and what they do.": "فیلمنامه‌نویسی نگاهم را به انگیزه، کشمکش، تناقض و فاصله میان حرف و عمل آدم‌ها دقیق‌تر کرد.",
+  "PORTFOLIO ↗": "پورتفولیو ↗",
+  "Why the feather": "قصهٔ پر",
+  "Story & About": "قصه و مسیر من",
+  "The Simorgh feather": "قصهٔ پر سیمرغ",
+  "If the work gets stuck, burn the feather.": "اگر کار گره خورد، پر را آتش بزنید.",
+  "In the Shahnameh, the Simorgh gives Zal a few feathers from her plumage and tells him: when you need me, burn one — and I will come.": "در شاهنامه، سیمرغ هنگام خداحافظی با زال چند پر از بال خود به او می‌دهد و می‌گوید: هر وقت به یاری نیاز داشتی، یکی را در آتش بینداز؛ من خواهم آمد.",
+  "The feather on this site comes from that story. If your business reaches a knot — a complex problem, a difficult decision, or a question that refuses to go away — burn the feather.": "پر این سایت از همان قصه آمده است. اگر در کسب‌وکارتان با مسئله‌ای پیچیده، تصمیمی دشوار یا گرهی روبه‌رو شدید که راهش روشن نیست، پر را آتش بزنید.",
+  "I come for those moments.": "من برای همین لحظه‌ها می‌آیم.",
+  "Burn the feather": "پر را آتش بزنید",
+  "Start with the real problem.": "از خودِ مسئله شروع کنیم.",
+  "The problem you see may not be the problem you have. I help business leaders find what actually deserves attention before teams spend time, energy and budget solving the wrong thing.": "مسئله‌ای که می‌بینیم، همیشه همان مسئله‌ای نیست که واقعاً داریم. من به مدیران کسب‌وکار کمک می‌کنم قبل از اینکه تیم‌ها وقت، انرژی و بودجه را صرف حلِ مسئلهٔ اشتباه کنند، بفهمند واقعاً چه چیزی ارزش توجه دارد.",
+  "What is actually happening?": "واقعاً چه اتفاقی دارد می‌افتد؟",
+  "What is the real problem?": "مسئلهٔ واقعی چیست؟",
+  "What deserves action now?": "الان واقعاً کجا باید دست‌به‌کار شد؟",
+  "How does the direction stay clear?": "چطور مسیر روشن می‌ماند؟",
+  "You don’t need the answer to start.": "برای شروع لازم نیست جواب را بدانید.",
+  "You need the right question.": "سؤالِ درست را لازم دارید.",
+  "Ongoing context, sharper conversations and decision support beside the leadership team.": "همراهیِ مستمر برای فهمِ عمیق‌ترِ زمینه، گفت‌وگوهای دقیق‌تر و تصمیم‌گیری بهتر کنار تیم رهبری.",
+  "Focused work around brand, positioning, customer experience, human insight or communication.": "یک همکاریِ متمرکز حول برند، جایگاه‌یابی، تجربهٔ مشتری، بینش انسانی یا ارتباطات.",
+  "Four lenses": "چهار زاویه برای دیدنِ مسئله",
+  "Business": "کسب‌وکار",
+  "Human": "انسان",
+  "Brand & Experience": "برند و تجربه",
+  "Narrative": "روایت",
+  "View detailed cases": "دیدن جزئیات تجربه‌ها",
+  "Hide detailed cases": "بستن جزئیات تجربه‌ها",
+  "Mohammadmahdi Azizmohammadi — Advisory": "محمدمهدی عزیزمحمدی — مشاوره استراتژیک",
+  "Light the feather to enter.": "فقط کافی‌ست پر را آتش بزنید.",
+  "MM / ADVISORY": "MM / مشاوره",
+  "MENU": "منو",
+  "Advisory": "مشاوره",
+  "Thinking": "رویکرد فکری",
+  "Work": "تجربه‌ها",
+  "Story": "قصه و روایت",
+  "About": "درباره من",
+  "Contact": "تماس",
+  "See clearly.": "واضح‌تر ببینید.",
+  "Decide better.": "بهتر تصمیم بگیرید.",
+  "I help business leaders make sense of complex problems — finding what really matters before deciding what to do next.": "من به مدیران کسب‌وکار کمک می‌کنم وسطِ مسئله‌های پیچیده، اصل ماجرا را پیدا کنند؛ قبل از این‌که برای حلِ مسئله‌ی اشتباه وقت، انرژی و بودجه بگذارند.",
+  "Brand": "برند",
+  "Customer Experience": "تجربه مشتری",
+  "Creative Strategy": "استراتژی خلاق",
+  "Human Insight": "بینش انسانی",
+  "Available for focused advisory partnerships.": "برای همکاری‌های مشاوره‌ای متمرکز، در دسترس‌ام.",
+  "Problem framing": "تعریف مسئله",
+  "The problem you see may not be the problem you have.": "مسئله‌ای که می‌بینیم، همیشه همان مسئله‌ای نیست که واقعاً داریم.",
+  "The work starts with finding the right problem.": "کار من از پیدا کردنِ مسئله‌ی درست شروع می‌شود؛ نه از عجله برای پیدا کردنِ جواب.",
+  "“Our content isn’t working.”": "«محتوای ما نتیجه نمی‌دهد.»",
+  "Maybe. Or maybe the brand has nothing meaningful to say.": "شاید. شاید هم مسئله خودِ محتوا نباشد؛ شاید برند هنوز حرف روشن و مهمی برای گفتن ندارد.",
+  "“Customers don’t trust us.”": "«مشتری‌ها به ما اعتماد ندارند.»",
+  "Maybe it’s communication. Or maybe the experience is telling a different story.": "شاید مشکل از چیزی باشد که می‌گوییم؛ شاید هم تجربه‌ای که مشتری از ما می‌گیرد، با حرف‌هایمان هم‌خوان نیست.",
+  "“Sales are slowing down.”": "«سرعت فروش پایین آمده.»",
+  "Advertising may be part of it. More advertising may not be the answer.": "تبلیغات شاید بخشی از راه‌حل باشد؛ اما جوابِ هر افت فروشی، تبلیغات بیشتر نیست.",
+  "“Our brand feels inconsistent.”": "«برندمان یکدست نیست.»",
+  "Maybe there is no shared direction behind the decisions.": "شاید مشکل از اجرا نباشد؛ شاید تصمیم‌ها از یک جهت و منطق مشترک نمی‌آیند.",
+  "A senior second brain for complex decisions.": "یک هم‌فکرِ ارشد برای وقت‌هایی که تصمیم ساده نیست.",
+  "My focus is the problem, the direction and the decisions. Internal teams and specialist partners bring them to life.": "من روی فهمِ مسئله، روشن‌کردنِ مسیر و بهترشدنِ تصمیم‌ها تمرکز می‌کنم؛ اجرا را تیم داخلی و متخصصان هر حوزه پیش می‌برند.",
+  "Strategic Advisory": "مشاوره استراتژیک",
+  "Independent perspective for complex questions, decisions and problem framing.": "یک نگاه مستقل برای سؤال‌های سخت، تصمیم‌های مهم و وقت‌هایی که هنوز خودِ مسئله هم کاملاً روشن نیست.",
+  "Strategic Partnership": "همراهی استراتژیک",
+  "An ongoing relationship built around deeper context, strategic conversations and decision support.": "یک همکاری مستمر برای فهم عمیق‌تر کسب‌وکار، گفت‌وگوی استراتژیک و همراهی در تصمیم‌های کلیدی.",
+  "Strategic Transformation": "تحول استراتژیک",
+  "A focused engagement around a defined challenge: brand, positioning, CX, insight or communication transformation.": "یک همکاری متمرکز برای یک چالش مشخص؛ از برند و جایگاه‌یابی تا تجربه مشتری، بینش یا بازطراحی ارتباطات.",
+  "Advisory philosophy": "فلسفه همکاری",
+  "The seat beside the decision-maker.": "جای من کنارِ تصمیم‌گیرنده است.",
+  "Close enough to understand the context. Independent enough to see it differently.": "آن‌قدر نزدیک که مسئله را از داخل بفهمم؛ آن‌قدر مستقل که اسیر عادت‌ها و پیش‌فرض‌های داخل سازمان نشوم.",
+  "There is room for independent thinking.": "برای نگاه مستقل جا باشد.",
+  "Decision-makers are part of the conversation.": "خودِ تصمیم‌گیرنده پای گفت‌وگو باشد.",
+  "There is a capable team around the work.": "تیمی باشد که بتواند تصمیم را به اجرا برساند.",
+  "Questions matter as much as answers.": "سؤالِ درست به اندازه جوابِ درست اهمیت داشته باشد.",
+  "Clarity matters more than activity.": "وضوح از شلوغی و حجمِ کار مهم‌تر باشد.",
+  "I don’t sit above the team.": "بالای سرِ تیم نمی‌ایستم.",
+  "I sit beside the problem.": "کنارِ مسئله می‌ایستم.",
+  "I start with the question, not the answer.": "من از سؤال شروع می‌کنم، نه از جوابِ آماده.",
+  "The useful part of strategy often happens before the solution: seeing what is actually happening and framing the problem clearly enough to make a better decision.": "بخش مهمِ استراتژی قبل از رسیدن به راه‌حل اتفاق می‌افتد: اول باید بفهمیم واقعاً چه خبر است، بعد مسئله را درست تعریف کنیم؛ تازه آن‌وقت می‌شود تصمیم بهتری گرفت.",
+  "SEE": "دیدن",
+  "What’s actually happening?": "واقعاً چه اتفاقی دارد می‌افتد؟",
+  "UNDERSTAND": "فهم",
+  "Why is it happening?": "چرا این اتفاق می‌افتد؟",
+  "FRAME": "تعریف مسئله",
+  "What’s the real problem?": "اصلِ مسئله چیست؟",
+  "DECIDE": "تصمیم",
+  "What deserves action?": "کجا واقعاً باید دست‌به‌کار شد؟",
+  "GUIDE": "هدایت",
+  "How does direction stay clear?": "چطور مسیر را در ادامه روشن نگه داریم؟",
+  "From a complex world to a clearer path.": "از دلِ پیچیدگی، به یک مسیر روشن‌تر.",
+  "Reality.": "واقعیت.",
+  "Behavior.": "رفتار.",
+  "Perception.": "برداشت.",
+  "Meaning.": "معنا.",
+  "Working together": "مدل‌های همکاری",
+  "Bring me the problem.": "مسئله را بیاورید؛ از همان‌جا شروع می‌کنیم.",
+  "You’re dealing with a real, non-obvious business question.": "با یک مسئلهٔ واقعی و نه‌چندان بدیهی در کسب‌وکارتان طرف هستید.",
+  "You need sharper framing before faster execution.": "قبل از سریع‌تر عمل‌کردن، باید مسئله را دقیق‌تر و روشن‌تر ببینید.",
+  "You value both strategy and action.": "هم کیفیتِ فکر برایتان مهم است، هم کیفیتِ اجرا.",
+  "You’re open to seeing the situation differently.": "آماده‌اید وضعیت را از زاویه‌ای تازه ببینید.",
+  "“Sometimes clarity begins with one good question.”": "«بعضی وقت‌ها وضوح، از یک سؤال درست شروع می‌شود.»",
+  "How I work": "شیوهٔ همکاری",
+  "You don’t need a finished brief.": "لازم نیست با بریفِ آماده بیایید.",
+  "Bring the question that keeps circling back.": "همان سؤالی را بیاورید که مدام برمی‌گردد و هنوز جواب روشنی ندارد.",
+  "We frame it, challenge it and decide what actually deserves action.": "با هم بازش می‌کنیم، فرض‌ها را به چالش می‌کشیم و مشخص می‌کنیم واقعاً کجا باید دست‌به‌کار شد.",
+  "Then your team can move with a clearer direction.": "بعد تیم شما می‌تواند با مسیر روشن‌تری جلو برود.",
+  "“You don’t need the answer to start. You need the right question.”": "«برای شروع لازم نیست جواب را بدانید؛ کافی‌ست سؤالِ درست را روی میز بگذارید.»",
+  "Storytelling & cinema": "قصه‌گویی و سینما",
+  "Stories taught me something strategy couldn’t.": "قصه‌گویی چیزهایی به من یاد داد که استراتژی به‌تنهایی نمی‌توانست.",
+  "People want things. Fear things. Resist things. Contradict themselves. Change their minds. Businesses are made of those same people.": "آدم‌ها چیزی می‌خواهند، از چیزی می‌ترسند، مقاومت می‌کنند، با خودشان تناقض دارند و نظرشان عوض می‌شود. همین آدم‌ها هستند که کسب‌وکارها را می‌سازند.",
+  "Human behavior, under pressure.": "رفتارِ آدم‌ها، وقتی پای فشار و انتخاب وسط است.",
+  "Screenwriting sharpened the way I look at motivation, conflict, contradiction, emotional pacing and the gap between what people say and what they do.": "فیلمنامه‌نویسی باعث شده دقیق‌تر به انگیزه، تعارض، تناقض، ریتم احساسی و فاصله‌ی میان حرف و رفتارِ آدم‌ها نگاه کنم.",
+  "I didn’t get here in a straight line.": "مسیر حرفه‌ای من هیچ‌وقت خطِ مستقیم نبوده.",
+  "Engineering taught me systems. Field sales taught me real customers. Marketing taught me markets. Brand taught me meaning. CX taught me experience. Screenwriting taught me human motivation.": "مهندسی به من نگاهِ سیستمی داد. فروش میدانی، مواجهه‌ی واقعی با مشتری و جوابِ رد. بازاریابی، بازار و رقابت. برند، معنا. تجربه مشتری، فاصله‌ی وعده تا واقعیت. و فیلمنامه‌نویسی، فهمِ عمیق‌ترِ انگیزه‌ی آدم‌ها.",
+  "Engineering": "مهندسی",
+  "Systems and industrial reality.": "نگاه سیستمی و واقعیتِ صنعت.",
+  "Field Sales": "فروش میدانی",
+  "Real customers and real rejection.": "مشتری واقعی، مذاکره واقعی و جوابِ رد واقعی.",
+  "Marketing": "بازاریابی",
+  "Markets and attention.": "بازار، رقابت و جلبِ توجه.",
+  "The distance between promise and reality.": "فاصله‌ی وعده تا واقعیت.",
+  "Screenwriting": "فیلمنامه‌نویسی",
+  "Motivation, conflict and contradiction.": "انگیزه، تعارض و تناقض.",
+  "Selected work": "چند تجربه منتخب",
+  "Six stories.": "شش تجربه.",
+  "One way of thinking.": "یک شیوه‌ی نگاه.",
+  "Less about what was produced. More about what changed in the way the problem was seen.": "اینجا بیشتر از خودِ خروجی، روی تغییری تمرکز کرده‌ام که در تعریفِ مسئله و مسیرِ تصمیم اتفاق افتاد.",
+  "Nikan Hospitals": "بیمارستان‌های نیکان",
+  "Brand → Experience": "از برند تا تجربه",
+  "Nikan365": "نیکان ۳۶۵",
+  "Visit → Relationship": "از مراجعه تا رابطه",
+  "Hamrah Mechanic": "همراه مکانیک",
+  "Trust → Familiarity": "از اعتماد تا آشنایی",
+  "Khanoumi": "خانومی",
+  "Campaign → Participation": "از کمپین تا مشارکت",
+  "Baman": "بامن",
+  "Product → Relevance": "از محصول تا ارتباط با زندگیِ آدم‌ها",
+  "Azki Seller": "ازکی‌سلر",
+  "Communication → Trust → Activation → Growth": "ارتباطات ← اعتماد ← شروع همکاری ← رشد",
+  "Selected case": "تجربهٔ منتخب",
+  "Signal": "آنچه دیدیم",
+  "Nikan was investing across brand, marketing, content, digital products and patient-facing touchpoints.": "نیکان هم‌زمان روی برند، بازاریابی، محتوا، محصولات دیجیتال و تجربه‌ی بیمار سرمایه‌گذاری می‌کرد.",
+  "Real problem": "مسئله واقعی",
+  "The brand wasn’t only being communicated. It was being experienced.": "برند فقط چیزی نبود که می‌گفتیم؛ بیمار آن را در تمام نقاط تماس تجربه می‌کرد.",
+  "Direction": "مسیر",
+  "From Brand Management to Brand Experience.": "از مدیریتِ برند به مدیریتِ تجربه‌ی برند.",
+  "Role": "نقش",
+  "Manager — Branding, Marketing & CX": "مدیر برند، بازاریابی و تجربه‌ی مشتری",
+  "Contribution": "سهم در کار",
+  "Led the shift from brand communication toward a broader patient-experience system.": "مسیر را از «ارتباطات برند» به سمتِ طراحی و مدیریتِ یکپارچه‌ترِ تجربه‌ی بیمار بردم.",
+  "digital healthcare platforms": "پلتفرم سلامت دیجیتال",
+  "Brand → CX": "از برند به تجربه‌ی مشتری",
+  "a broader experience system": "نگاهی یکپارچه‌تر به تجربه‌ی بیمار",
+  "A patient’s relationship with a hospital is usually concentrated around a visit.": "رابطه‌ی بیمار با بیمارستان معمولاً حولِ همان مراجعه شکل می‌گیرد و خیلی زود تمام می‌شود.",
+  "The opportunity wasn’t just to digitize the visit. It was to extend the relationship beyond it.": "فرصت فقط دیجیتال‌کردنِ فرایندِ مراجعه نبود؛ می‌شد رابطه‌ی بیمار و بیمارستان را بعد از مراجعه هم ادامه داد.",
+  "From a digital platform to an ongoing patient relationship.": "از یک سرویس دیجیتال به رابطه‌ای مداوم با بیمار.",
+  "Helped shape Nikan365 as an ongoing patient-relationship layer within the wider digital ecosystem.": "در شکل‌گیری نیکان ۳۶۵ به‌عنوان بخشی از اکوسیستم دیجیتال نیکان برای حفظِ ارتباطِ مستمر با بیمار نقش داشتم.",
+  "digital platforms in the wider transformation": "پلتفرم دیجیتال در این مسیر",
+  "continuity beyond the hospital encounter": "ادامه‌ی ارتباط پس از مراجعه",
+  "Buying and selling a car is high-friction: significant money, asymmetric information and fragile trust.": "خریدوفروش خودرو پرتنش است: پای پولِ زیادی در میان است، اطلاعاتِ دو طرف برابر نیست و اعتماد به‌سادگی آسیب می‌بیند.",
+  "Trust wasn’t only a rational issue. It was a relationship issue.": "اعتماد فقط با عدد و استدلال ساخته نمی‌شد؛ جنسِ رابطه هم باید عوض می‌شد.",
+  "From an automotive service to a familiar companion — «آشنا».": "از یک سرویسِ خودرو به یک همراهِ آشنا و قابل‌اعتماد: «آشنا».",
+  "Creative Director": "مدیر خلاقیت",
+  "Led creative direction, cultural reframing and brand storytelling around familiarity and trust.": "جهتِ خلاقه، بازتعریفِ مفهومِ «آشنایی» و روایتِ برند حول اعتماد را هدایت کردم.",
+  "the cultural framing of familiarity": "بازتعریفِ فرهنگیِ «آشنایی»",
+  "a more human relationship model": "رابطه‌ای انسانی‌تر با مخاطب",
+  "Beauty is emotionally rich, yet communication can collapse into offers, products and promotional messages.": "دنیای زیبایی پر از احساس، هویت و میل است؛ اما ارتباطاتش خیلی راحت می‌تواند به محصول، تخفیف و پیامِ تبلیغاتی خلاصه شود.",
+  "The opportunity wasn’t simply to make campaigns more visible. It was to give people something to enter.": "هدف فقط این نبود که کمپین بیشتر دیده شود؛ می‌خواستیم مخاطب بتواند واردِ تجربه شود و در آن نقش داشته باشد.",
+  "From campaign communication to participatory brand experience.": "از یک کمپینِ یک‌طرفه به تجربه‌ای مشارکتی از برند.",
+  "Led campaign concepts, participatory ideas and phygital experiences across the brand.": "ایده و جهتِ خلاقِ کمپین‌ها، ایده‌های مشارکتی و تجربه‌های فیجیتالِ برند را هدایت کردم.",
+  "Audience → Participant": "از مخاطب به مشارکت‌کننده",
+  "interaction over one-way messaging": "تعامل به‌جای پیامِ یک‌طرفه",
+  "Phygital": "فیجیتال",
+  "physical + digital participation": "ترکیب تجربه‌ی فیزیکی و دیجیتال",
+  "Digital financial products can be useful and still feel distant.": "یک محصول مالیِ دیجیتال ممکن است مفید باشد، اما هنوز برای آدم‌ها دور از زندگیِ واقعی‌شان به نظر برسد.",
+  "The gap wasn’t only between product and communication. It was between product logic and human relevance.": "فاصله فقط میان محصول و ارتباطات نبود؛ محصول هنوز دلیلِ کافی برای مهم‌بودن در زندگیِ کاربر نداشت.",
+  "From product communication to meaningful use.": "از توضیحِ محصول به پیدا کردنِ یک دلیلِ واقعی برای استفاده.",
+  "Creative Mind Lead": "رهبر ایده‌پردازی خلاق",
+  "Connected product communication with relevance, acquisition and growth-oriented creative work.": "ارتباطاتِ محصول را به نیازِ واقعیِ کاربر، جذب و ایده‌های رشد پیوند دادم.",
+  "Creative × Growth": "خلاقیت × رشد",
+  "product communication linked to acquisition": "پیوندِ ارتباطات محصول با جذبِ کاربر",
+  "a more human reason to matter": "دلیلی ملموس‌تر و انسانی‌تر برای انتخابِ محصول",
+  "Flagship case · Azki Seller": "تجربه محوری · ازکی‌سلر",
+  "Communication was only the surface.": "ارتباطات فقط نوکِ مسئله بود.",
+  "The first problem wasn’t awareness. It was confidence.": "مسئله‌ی اول دیده‌شدن نبود؛ اطمینان بود.",
+  "Seller hesitation appeared around customer ownership, renewal, data, operational reliability and business value.": "تردیدِ فروشنده‌ها دورِ چند سؤال می‌چرخید: مشتری برای چه کسی می‌ماند؟ تمدید چه می‌شود؟ داده‌ها چقدر امن‌اند؟ عملیات چقدر قابل‌اتکاست؟ و در نهایت، این همکاری واقعاً چه ارزشی دارد؟",
+  "Supervisor Brand & Marketing Communications": "سرپرست ارتباطات برند و بازاریابی",
+  "Built the problem frame, trust architecture, seller lifecycle and growth-system direction.": "صورتِ مسئله، معماریِ اعتماد، مسیرِ رشدِ فروشنده و جهتِ کلیِ سیستم رشد را طراحی کردم.",
+  "Trust architecture": "معماری اعتماد",
+  "Don’t say “trust us.”": "فقط نگوییم «به ما اعتماد کنید».",
+  "Make trust inspectable.": "اعتماد را با شواهد نشان بدهیم، نه با ادعا.",
+  "Product Truth": "واقعیت محصول",
+  "Customer ownership · Renewal · Data · Rules": "مالکیت مشتری · تمدید · داده · قواعد",
+  "Operational Truth": "واقعیت عملیات",
+  "SLA · Issuance · Support · Problem resolution": "SLA · صدور · پشتیبانی · حل مسئله",
+  "Human Proof": "شواهد واقعی",
+  "Seller stories · Networks · Centers": "تجربه‌ی فروشنده‌ها · شبکه‌ها · مراکز",
+  "Seller journey": "مسیر فروشنده",
+  "A seller growth system.": "یک مسیرِ روشن برای رشدِ فروشنده.",
+  "DISCOVER": "آشنایی",
+  "Is this for me?": "آیا این مدل به دردِ من می‌خورد؟",
+  "TRUST": "اعتماد",
+  "Is my customer safe?": "آیا مشتری‌ام برای خودم می‌ماند؟",
+  "ACTIVATE": "شروع",
+  "Can I start?": "چقدر راحت می‌توانم شروع کنم؟",
+  "EARN": "درآمد",
+  "Does it make money?": "واقعاً برایم درآمد دارد؟",
+  "EXPAND": "گسترش",
+  "What else can I sell?": "چه چیزهای دیگری می‌توانم بفروشم؟",
+  "BUILD": "رشد",
+  "How do I grow?": "چطور کارم را بزرگ‌تر کنم؟",
+  "ADVOCATE": "توصیه",
+  "Why recommend it?": "چرا باید به بقیه پیشنهادش بدهم؟",
+  "Growth engines": "موتورهای رشد",
+  "Five growth engines.": "پنج موتور برای رشدِ فروشنده.",
+  "Seller Activation": "شروعِ کارِ فروشنده",
+  "Registration → Productive Seller": "از ثبت‌نام تا فروشنده‌ی فعال",
+  "Seller Economics": "منطقِ درآمدیِ فروشنده",
+  "Commission → Tangible Value": "از کمیسیون تا ارزشِ واقعی",
+  "Product Growth": "رشد محصول",
+  "Product × Ops × Marketing": "محصول × عملیات × بازاریابی",
+  "Business Growth": "رشد کسب‌وکار",
+  "Seller → Network → Center": "از فروشنده به شبکه و مرکز",
+  "Trust & Advocacy": "اعتماد و توصیه",
+  "Claim → Proof → Seller Voice": "از ادعا به شواهد واقعی، بعد به روایتِ خودِ فروشنده",
+  "Strategic output": "خروجی استراتژیک",
+  "The website as a Seller Decision Engine.": "وب‌سایت؛ نه فقط ویترین، بلکه ابزارِ تصمیم‌گیریِ فروشنده.",
+  "The website can do more than explain the product. It can help a seller make a decision.": "وب‌سایت فقط برای توضیحِ محصول نیست؛ باید به فروشنده کمک کند تصمیم بگیرد.",
+  "Question": "سؤال",
+  "What do I need to know?": "چه چیزهایی باید بدانم؟",
+  "Proof": "دلیل",
+  "Why should I believe it?": "چرا باید باورش کنم؟",
+  "Economics": "صرفه اقتصادی",
+  "Does it make sense?": "آیا برای من می‌صرفد؟",
+  "Opportunity": "فرصت رشد",
+  "Can this grow with me?": "آیا می‌توانم با این فرصت رشد کنم؟",
+  "Outputs": "خروجی‌ها",
+  "Seller-growth architecture · Trust-proof framework · Lifecycle & CRM direction · Website decision architecture · Claims governance · Five growth engines · Cross-functional operating model · 90-day roadmap · Creative territories.": "معماریِ رشدِ فروشنده · چارچوبِ اثباتِ اعتماد · طراحیِ چرخه‌ی عمر و CRM · معماریِ تصمیم‌گیریِ وب‌سایت · چارچوبِ مدیریتِ ادعاها · پنج موتورِ رشد · مدلِ همکاریِ بین‌تیمی · نقشه‌ی راهِ ۹۰روزه · قلمروهای خلاقه.",
+  "Azki Seller · The lesson": "ازکی‌سلر · آنچه از این تجربه یاد گرفتم",
+  "What problem framing does.": "وقتی مسئله را درست تعریف کنیم، مسیرِ راه‌حل عوض می‌شود.",
+  "What looked like a communication problem became a trust problem.": "چیزی که اول مسئله‌ی ارتباطات به نظر می‌رسید، در اصل مسئله‌ی اعتماد بود.",
+  "What looked like a trust problem became an activation problem.": "بعد معلوم شد مسئله فقط اعتماد هم نیست؛ فروشنده بعد از ثبت‌نام چطور واقعاً شروع به کار می‌کند؟",
+  "What looked like an activation problem became a growth-system problem.": "و همین سؤال ما را به مسئله‌ای بزرگ‌تر رساند: سیستمِ رشدِ فروشنده چطور باید کار کند؟",
+  "You don’t need a polished brief. If something in the business feels stuck, unclear, or important enough to deserve a sharper look, that’s enough to start.": "لازم نیست بریفِ بی‌نقص داشته باشید. اگر چیزی در کسب‌وکارتان گیر کرده، تصمیمی هنوز روشن نیست یا حس می‌کنید مسئلهٔ واقعی جای دیگری است، همان برای شروع کافی است.",
+  "Project-based engagements, strategic reviews and ongoing advisory are all possible.": "همکاری می‌تواند پروژه‌ای، دوره‌ای یا به‌صورت همراهیِ مستمر باشد.",
+  "Mohammadmahdi Azizmohammadi": "محمدمهدی عزیزمحمدی",
+  "Mohammadmahdi Azizmohammadi · Marketing and Brand Strategy Advisor · Story & Narrative Architect": "محمدمهدی عزیزمحمدی · مشاور استراتژی بازاریابی و برند · معمار قصه و روایت",
+  "Actions taken": "اقدامات انجام‌شده",
+  "Rebuilding the brand": "بازآفرینی برند",
+  "I led visual and verbal identity and their expression in the hospital environment, connecting the promise of “In praise of life” to the way the organization communicates and is experienced.": "هویت بصری و کلامی و حضور آن‌ها در محیط بیمارستان را هدایت کردم؛ با هدف پیوند دادن وعدهٔ «در ستایش زندگی» به شیوهٔ ارتباط سازمان و تجربه‌ای که آدم‌ها از آن دارند.",
+  "Connecting the digital experience": "یکپارچه‌سازی تجربهٔ دیجیتال",
+  "The scope included redesigning and renewing nine websites. The aim was to bring digital touchpoints into the same brand direction and connect them more closely with the patient experience.": "دامنهٔ کار، بازطراحی و نوسازی ۹ وب‌سایت را در بر می‌گرفت. هدف این بود که نقاط تماس دیجیتال در یک جهت با برند قرار بگیرند و به تجربهٔ بیمار پیوند نزدیک‌تری داشته باشند.",
+  "Designing a more human patient experience": "طراحی تجربهٔ انسانی بیمار",
+  "That direction also shaped everyday service decisions. Four examples show how human insight informed the experience of arriving, staying and receiving support.": "این جهت‌گیری در تصمیم‌های روزمرهٔ خدمات هم جریان پیدا کرد. چهار نمونهٔ زیر نشان می‌دهند چطور بینش انسانی به طراحی تجربهٔ ورود، اقامت و دریافت همراهی شکل داد.",
+  "websites": "وب‌سایت",
+  "websites in the wider transformation": "وب‌سایت در این مسیر",
+  "View the full Nikan rebranding outputs in Portfolio ↗": "مشاهدهٔ مجموعهٔ کامل خروجی‌های ریبرندینگ نیکان در پورتفولیو ↗",
+  "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The brand had to come to life across every touchpoint. The starting question: how could a hospital feel more familiar, reassuring and human?": "هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. برند باید در تمام نقاط تماس جان می‌گرفت. سؤال اصلی این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
+  "Human-centered rebranding": "ریبرندینگ انسان‌محور",
+  "Nikan: from brand promise to patient experience.": "نیکان؛ از وعدهٔ برند تا تجربهٔ بیمار",
+  "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The starting question: how could a hospital feel more familiar, reassuring and human?": "هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. سؤال آغازین این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
+  "The scent of bread. A sense of home.": "بوی نان؛ حسِ خانه",
+  "By redirecting the café-bakery’s flue into the hospital lobby, we brought a sense of calm into the space. The idea: bread smells like home, and home evokes a mother’s presence. That familiar scent was intended to help arriving patients feel welcome and at ease.": "با تغییر مسیر دودکش کافه‌بیکری به داخل لابی بیمارستان، احساس آرامش را به لابی آوردیم. چرا؟ چون بوی نان، بوی خانه است و خانه، حس حضور مادر را زنده می‌کند. هدف این بود که بیمار هنگام ورود، با این بوی آشنا احساس خوب و آرامش داشته باشد.",
+  "Space for spiritual needs.": "جایی برای نیازهای معنوی",
+  "Spiritual care became part of the stay: religious books in rooms, a direct connection to the Imam Reza shrine, meditation and calming podcasts. These options made room for people’s personal sources of comfort.": "توجه به نیازهای معنوی را وارد تجربهٔ اقامت کردیم؛ از کتاب‌های مذهبی در اتاق‌ها و ارتباط مستقیم با حرم رضوی تا درمان معنوی، مثل مدیتیشن، و پادکست‌های آرامش‌بخش. این امکانات، جایی برای منابع شخصیِ آرامش آدم‌ها باز می‌کرد.",
+  "A more welcoming experience for children.": "تجربه‌ای پذیراتر برای کودکان",
+  "Storytelling, cartoons, animation and children’s stories became part of the experience, alongside children’s books and drawing sheets in the pediatric ward and hospital. For autistic children, we designed more supportive services: less time in queues and more attentive staff interactions tailored to their needs.": "قصه‌گویی، کارتون، انیمیشن و قصه‌های کودک را به تجربهٔ کودکان اضافه کردیم؛ همراه با کتاب‌های کودک و برگه‌های نقاشی در بخش کودکان و بیمارستان. برای ساختن بیمارستانی دوستدار کودکان اوتیستیک، خدمات را با توجه به نیازهای آن‌ها طراحی کردیم: انتظار کمتر در صف و برخوردی ویژه‌تر، آگاهانه‌تر و همراهانه‌تر از سوی کارکنان.",
+  "Guidance that stays beside older patients.": "همراهی در کنار سالمندان",
+  "I redesigned the experience for older patients around less waiting and confusion, with guides to accompany them and help with digital tasks. Access to care should not depend on confidence with technology.": "تجربهٔ سالمندان را با هدف کاهش انتظار و سردرگمی بازنگری کردم؛ با راهنما برای همراهی و کمک در انجام امور دیجیتال. دریافت خدمات نباید به مهارت استفاده از فناوری وابسته باشد.",
+  "My role: translating human insight into connected decisions across brand, space, service and organizational behavior.": "نقش من، تبدیل بینش انسانی به تصمیم‌های هماهنگ در برند، فضا، خدمات و رفتار سازمان بود.",
+  "View project documentation in Portfolio ↗": "مستندات پروژه در پورتفولیو ↗",
+  "Conceptual sketches illustrate the ideas; project documentation is linked separately.": "اسکیس‌ها تصویر مفهومی ایده‌ها هستند؛ مستندات پروژه از لینک بالا در دسترس است.",
+  "A Distinctive Lens": "لنز متمایز",
+  "Behind every choice, there is a story.": "پشت هر انتخاب، یک قصه است.",
+  "From a Storytelling Brand to a Story-Literate Brand": "از برند قصه‌گو تا برند قصه‌فهم",
+  "People don't always buy products. Sometimes, they are choosing a different way of living: more independence, caring for someone they love, greater ease, a sense of identity, or a future that has yet to arrive. For me, brand strategy begins by understanding these hidden layers.": "آدم‌ها همیشه فقط کالا نمی‌خرند. گاهی در حال انتخاب شکل تازه‌ای از زندگی‌اند: استقلال بیشتر، مراقبت از کسی که دوستش دارند، آسایش، هویت، یا آینده‌ای که هنوز نرسیده است. برای من، استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود.",
+  "A storytelling brand creates a story to sell a product. A story-literate brand discovers a person's story to understand what truly matters in their life. That is where human insight, customer experience, brand narrative and strategy meet.": "برند قصه‌گو، قصه‌ای می‌سازد تا محصولی بفروشد؛ اما برند قصه‌فهم، قصه‌ای را کشف می‌کند تا بفهمد چه چیزی در زندگی انسان واقعاً معنا دارد. این همان جایی است که بینش انسانی، تجربه مشتری، روایت برند و استراتژی به هم می‌رسند.",
+  "Storytelling Brand": "برند قصه‌گو",
+  "Creates a story to sell a product.": "قصه‌ای می‌سازد تا محصولی بفروشد.",
+  "Story-Literate Brand": "برند قصه‌فهم",
+  "Understands the human story to uncover the meaning behind a choice.": "قصه زندگی انسان را می‌فهمد تا معنای انتخابش را کشف کند.",
+  "A human moment": "یک موقعیت انسانی",
+  "A son wants to buy his mother an advanced washing machine, but she prefers a simpler model. On the surface, they are choosing between products. Beneath that, his desire to care for her may be meeting her need for independence. A story-literate approach notices this before recommending anything.": "پسری می‌خواهد برای مادرش ماشین لباس‌شویی پیشرفته‌ای بخرد، اما مادر مدل ساده‌تری را ترجیح می‌دهد. اختلاف در ظاهر بر سر دو محصول است؛ شاید در لایه عمیق‌تر، مراقبت پسر با نیاز مادر به استقلال روبه‌رو شده است. قصه‌فهمی یعنی پیش از توصیه‌کردن، این تفاوت را دیدن.",
+  "This is not a standalone service. It is part of how I think across brand strategy, human insight, customer experience, narrative architecture and creative strategy.": "این یک سرویس جداگانه نیست؛ بخشی از شیوه فکر من در استراتژی برند، شناخت انسان، تجربه مشتری، معماری روایت و استراتژی خلاق است.",
+  "Observe": "مشاهده",
+  "Understand": "فهم",
+  "Interpret": "تفسیر",
+  "Design": "طراحی",
+  "When to call": "چه زمانی؟",
+  "Approach": "رویکرد",
+  "Marketing & Brand Strategy Advisor": "مشاور استراتژی مارکتینگ و برند",
+  "See Clearly.": "واضح‌تر ببینید.",
+  "Decide Better.": "بهتر تصمیم بگیرید.",
+  "Human Insight–Driven Strategy": "استراتژی مبتنی بر بینش انسانی",
+  "I help leaders turn a deeper understanding of people into clearer marketing and brand decisions, distinctive customer experiences and meaningful business value.": "به مدیران کمک می‌کنم با شناخت عمیق‌تر انسان‌ها، مسئله‌های مارکتینگ و برند را روشن‌تر ببینند و این شناخت را به تصمیم استراتژیک، تجربهٔ متمایز و ارزش تجاری تبدیل کنند.",
+  "Let’s explore your challenge.": "دربارهٔ یک مسئلهٔ واقعی گفت‌وگو کنیم.",
+  "Explore the work": "تجربه‌ها را ببینید",
+  "Behind the numbers, there are people.": "پشت عددها، آدم‌ها ایستاده‌اند.",
+  "Data helps us see what happened. Human insight helps us investigate why and decide what to test or change.": "داده‌ها به دیدن آنچه اتفاق افتاده کمک می‌کنند. بینش انسانی کمک می‌کند چرایی آن را بررسی کنیم و دربارهٔ آنچه باید آزمود یا تغییر داد، تصمیم بگیریم.",
+  "Conversion": "تبدیل",
+  "Making a choice": "تصمیم گرفتن",
+  "Retention": "بازگشت",
+  "A reason to return": "دلیلی برای بازگشت",
+  "Loyalty": "وفاداری",
+  "Trust & belonging": "اعتماد و تعلق",
+  "Demand": "تقاضا",
+  "Needs & motivation": "نیاز، میل و انگیزه",
+  "When to call me": "چه زمانی گفت‌وگو کنیم؟",
+  "Recognize the situation?": "این موقعیت آشناست؟",
+  "Marketing spend is rising. Growth is not keeping pace.": "هزینهٔ مارکتینگ بیشتر شده؛ رشد متناسب با آن نیست.",
+  "Marketing, sales, product and operations disagree on the real problem.": "مارکتینگ، فروش، محصول و عملیات دربارهٔ مسئلهٔ اصلی توافق ندارند.",
+  "A rebrand, product expansion or important strategic choice is ahead.": "ریبرندینگ، توسعهٔ محصول یا تصمیمی مهم پیش روست.",
+  "The brand promise and the customer’s actual experience have drifted apart.": "میان وعدهٔ برند و تجربهٔ واقعی مشتری فاصله افتاده است.",
+  "You need an independent perspective beside the leadership team.": "کنار تیم راهبری، به یک نگاه مستقل نیاز دارید.",
+  "When Brand Became an Experience": "وقتی برند از لوگو خارج شد.",
+  "Rebranding across identity, nine websites and the patient experience.": "بازآفرینی برند در هویت، ۹ وب‌سایت و تجربهٔ بیمار.",
+  "When Communication Was Only the Surface": "وقتی ارتباطات فقط سطح مسئله بود.",
+  "Problem framing and system design around seller trust and activation.": "صورت‌بندی مسئله و طراحی چارچوب اعتماد و فعال‌سازی فروشنده.",
+  "Beyond Trust: The Power of Familiarity": "فراتر از اعتماد؛ قدرت آشنایی.",
+  "A creative direction rooted in the culture and anxieties of buying a car.": "جهت خلاقه بر پایهٔ فرهنگ خودرو و نگرانی‌های تصمیم خرید.",
+  "Beyond the Hospital Visit": "زندگی بعد از بیمارستان.",
+  "A related initiative within Nikan’s wider experience ecosystem.": "تجربه‌ای مرتبط در اکوسیستم گسترده‌تر نیکان.",
+  "From Audience to Participant": "از مخاطب تا مشارکت‌کننده.",
+  "A store-opening concept built around curiosity and participation.": "کانسپت افتتاح فروشگاه بر پایهٔ کنجکاوی و مشارکت.",
+  "Why Should This Product Matter?": "چرا این محصول باید برای من مهم باشد؟",
+  "Connecting shopping and everyday value with memory and human relevance.": "پیوند خرید و ارزش روزمره با خاطره و معنای انسانی.",
+  "Rebranding, verbal identity & patient-experience direction": "هدایت ریبرندینگ، هویت کلامی و تجربهٔ بیمار",
+  "Scope: nine redesigned websites, verbal identity and patient touchpoints.": "دامنهٔ کار: بازطراحی ۹ وب‌سایت، هویت کلامی و نقاط تماس بیمار.",
+  "We brought the café-bakery’s bread aroma into the lobby experience. The idea linked fresh bread with home and a mother’s presence: a familiar sensory cue intended to make arrival feel more reassuring.": "بوی نان کافه‌بیکری را وارد تجربهٔ لابی کردیم. ایده، پیوند نان تازه با خانه و حضور مادر بود؛ نشانه‌ای حسی و آشنا با هدف آرامش‌بخش‌تر کردن تجربهٔ ورود.",
+  "Spiritual support became part of the stay: religious books, access to the Imam Reza shrine connection, meditation and calming podcasts. These options made room for personal sources of comfort.": "حمایت از نیازهای معنوی بخشی از تجربهٔ اقامت شد؛ از کتاب‌های مذهبی و امکان ارتباط با حرم رضوی تا مدیتیشن و پادکست‌های آرامش‌بخش. این امکانات، جایی برای منابع شخصیِ آرامش آدم‌ها باز می‌کرد.",
+  "This account describes brand and experience work. No measured clinical or commercial uplift is claimed here.": "این روایت، اقدامات برند و طراحی تجربه را توضیح می‌دهد؛ نتیجهٔ کمی درمانی یا تجاری در آن ادعا نمی‌شود.",
+  "Back to selected work": "بازگشت به تجربه‌ها",
+  "Problem framing, trust narrative & system design": "صورت‌بندی مسئله، روایت اعتماد و طراحی سیستم",
+  "Seller hesitation reached beyond communication: ownership of customer relationships, renewals, data, support and the value of joining a platform all shaped confidence. The design question became how trust could be made visible in the system itself.": "تردید فروشنده فقط مسئلهٔ ارتباطات نبود؛ مالکیت رابطه با مشتری، تمدید، داده، پشتیبانی و ارزش همکاری با پلتفرم بر اطمینان او اثر می‌گذاشت. سؤال طراحی این شد: اعتماد چطور در خودِ سیستم قابل‌دیدن شود؟",
+  "Human insight": "بینش انسانی",
+  "A seller needs to understand what remains theirs and what changes when they join.": "فروشنده باید بداند با شروع همکاری، چه چیزی برای او می‌ماند و چه چیزی تغییر می‌کند.",
+  "Strategic reframing": "بازتعریف استراتژیک",
+  "Connect communication to inspectable product rules, operational support and seller evidence.": "ارتباطات به قواعد روشن محصول، پشتیبانی عملیاتی و شواهد فروشندگان متصل شود.",
+  "Design contribution": "سهم در طراحی",
+  "Framed trust architecture, seller lifecycle, growth engines and the website as a seller decision tool.": "صورت‌بندی معماری اعتماد، چرخهٔ عمر فروشنده، موتورهای رشد و وب‌سایت به‌عنوان ابزار تصمیم‌گیری فروشنده.",
+  "Expected value": "ارزش مورد انتظار",
+  "Reduce uncertainty around joining and make activation and growth questions easier to navigate.": "کاهش ابهام دربارهٔ همکاری و روشن‌تر شدن مسیر پرسش‌های شروع فعالیت و رشد.",
+  "This case presents problem framing and proposed system architecture. Implementation milestones and measured results are not reported as established outcomes.": "این کیس بر صورت‌بندی مسئله و معماری پیشنهادی سیستم تمرکز دارد. مراحل اجرا و نتایج اندازه‌گیری‌شده به‌عنوان دستاورد قطعی گزارش نشده‌اند.",
+  "Explore the designed system": "جزئیات چارچوب طراحی‌شده",
+  "Product rules, operational reliability and human evidence must support the same promise.": "قواعد محصول، اتکاپذیری عملیات و شواهد انسانی باید از یک وعده پشتیبانی کنند.",
+  "Seller lifecycle & growth engines": "چرخهٔ عمر و موتورهای رشد فروشنده",
+  "Discover, trust, activate, earn, expand, build and advocate. Five proposed growth engines connect activation, economics, product, business and advocacy.": "آشنایی، اعتماد، شروع، درآمد، گسترش، رشد و توصیه. پنج موتور پیشنهادی، فعال‌سازی، منطق درآمد، محصول، کسب‌وکار و توصیه را به هم پیوند می‌دهند.",
+  "Website as a Seller Decision Engine": "وب‌سایت؛ ابزار تصمیم‌گیری فروشنده",
+  "Organize the experience around questions, proof, economics and opportunity so sellers can assess the collaboration.": "تجربه بر پایهٔ سؤال، شواهد، صرفهٔ اقتصادی و فرصت رشد سازمان پیدا کند تا فروشنده بتواند همکاری را ارزیابی کند.",
+  "Creative direction, content strategy & cultural framing": "هدایت خلاقیت، استراتژی محتوا و صورت‌بندی فرهنگی",
+  "Buying a car combines financial stakes with uncertainty and fragile trust. The opportunity was to make a complex service feel recognizable through the language and shared memories of car culture.": "خرید خودرو با هزینه، ابهام و اعتماد شکننده همراه است. فرصت این بود که یک خدمت پیچیده با زبان و خاطره‌های مشترکِ فرهنگ خودرو، آشناتر و قابل‌فهم‌تر شود.",
+  "Observation": "مشاهده",
+  "Service explanations alone leave many of the buyer’s anxieties unanswered.": "توضیح خدمات به‌تنهایی همهٔ نگرانی‌های خریدار را پاسخ نمی‌دهد.",
+  "Strategic choice": "انتخاب استراتژیک",
+  "Build familiarity alongside explanations of expertise, inspection and protection from fraud.": "آشنایی در کنار توضیح تخصص، کارشناسی و آگاهی از تقلب ساخته شود.",
+  "Personal contribution": "سهم شخصی",
+  "Content strategy, campaign concepts, cultural storytelling and participatory ideas. Project material includes the Paykan birthday narrative.": "استراتژی محتوا، کانسپت کمپین، روایت فرهنگی و ایده‌های مشارکتی؛ روایت تولد پیکان یکی از نمونه‌های موجود در مستندات است.",
+  "Intended value": "اثر مورد انتظار",
+  "A more familiar relationship through which people can understand and assess the service.": "رابطه‌ای آشناتر که مخاطب از طریق آن بتواند خدمت را بفهمد و ارزیابی کند.",
+  "Project narratives and creative material support this account. No quantified audience or sales uplift is claimed.": "روایت پروژه و مواد خلاقه مبنای این کیس‌اند؛ رشد عددی مخاطب یا فروش در این نسخه ادعا نمی‌شود.",
+  "Contribution within Nikan’s brand and patient-experience work": "مشارکت در چارچوب کار برند و تجربهٔ بیمار نیکان",
+  "A hospital visit is one moment in a longer care relationship. Nikan365 is presented here as a connected initiative within the wider Nikan ecosystem, rather than a separate unrelated engagement.": "مراجعه به بیمارستان یک لحظه از رابطه‌ای طولانی‌تر با مراقبت است. نیکان۳۶۵ در اینجا تجربه‌ای مرتبط در اکوسیستم نیکان است، نه همکاری‌ای مستقل و بی‌ارتباط.",
+  "Reframing": "بازتعریف مسئله",
+  "From digitizing a visit to considering the relationship before and after it.": "از دیجیتال‌کردن مراجعه به دیدن رابطهٔ پیش و پس از آن.",
+  "Helped frame the brand and experience implications of an ongoing patient relationship.": "مشارکت در صورت‌بندی ابعاد برند و تجربهٔ رابطهٔ مستمر با بیمار.",
+  "Continuity and clearer connections between the digital experience and the wider hospital experience.": "تداوم رابطه و پیوند روشن‌تر تجربهٔ دیجیتال با تجربهٔ گسترده‌تر بیمارستان.",
+  "Related to the Nikan case. No user-volume or growth claim is made; implementation ownership beyond this stated contribution is not implied.": "این تجربه به کیس نیکان مرتبط است. آمار کاربر یا رشد ادعا نمی‌شود و مالکیت اجرا فراتر از سهم توضیح‌داده‌شده نتیجه گرفته نمی‌شود.",
+  "Concept, character and interaction-path design": "طراحی کانسپت، شخصیت و مسیر تعامل",
+  "A store opening needed more than an announcement. The creative question was how passers-by could become curious enough to enter an experience and discover the store.": "افتتاح فروشگاه به چیزی فراتر از اعلام افتتاح نیاز داشت. سؤال خلاقه این بود که رهگذر چطور کنجکاو شود، وارد تجربه شود و فروشگاه را کشف کند.",
+  "Curiosity and a personal discovery can give an audience a role in the encounter.": "کنجکاوی و کشف شخصی می‌توانند برای مخاطب در مواجهه با برند نقش بسازند.",
+  "Creative response": "پاسخ خلاقانه",
+  "A beauty-fortune character and a QR-led discovery path connected the encounter to the store.": "شخصیت فال زیبایی و مسیر کشف مبتنی بر QR، مواجهه را به فروشگاه پیوند می‌دادند.",
+  "Developed the concept, character idea, interaction path and store-activation direction.": "طراحی کانسپت، ایدهٔ شخصیت، مسیر تعامل و جهت فعال‌سازی فروشگاه.",
+  "Creative concepts and project material are the evidence here. No measured footfall, conversion or sales result is asserted.": "کانسپت‌ها و مواد پروژه، شواهد این روایت‌اند. نتیجهٔ اندازه‌گیری‌شدهٔ مراجعه، تبدیل یا فروش ادعا نمی‌شود.",
+  "Campaign architecture, verbal identity & emotional concept": "معماری کمپین، هویت کلامی و کانسپت احساسی",
+  "A shopping and discount platform can be useful without feeling personally meaningful. The creative opportunity was to connect everyday shopping with memory, music and participation.": "یک پلتفرم خرید و تخفیف می‌تواند مفید باشد، اما هنوز معنایی شخصی برای مخاطب نداشته باشد. فرصت خلاقه، پیوند خرید روزمره با خاطره، موسیقی و مشارکت بود.",
+  "Memory and absence can make an everyday occasion feel personal.": "خاطره و غیاب می‌توانند یک موقعیت روزمره را شخصی کنند.",
+  "“Wish you were here with Baman” connected nostalgia and expression to a participatory brand idea.": "«کاش بامن بودی و می‌دیدی» خاطره و بیان احساس را به یک ایدهٔ مشارکتی برند پیوند می‌داد.",
+  "Campaign architecture, emotional concept, verbal identity and audience-participation direction.": "معماری کمپین، کانسپت احساسی، هویت کلامی و جهت مشارکت مخاطب.",
+  "This is a focused account of the creative work. User acquisition and commercial uplift have not been established here.": "این روایت محدود به کار خلاقهٔ مشخص است؛ جذب کاربر و رشد تجاری در آن به‌عنوان نتیجهٔ تأییدشده گزارش نمی‌شود.",
+  "Selected evidence": "شواهد منتخب",
+  "Decisions made tangible.": "وقتی نگاه، به تصمیم و اقدام می‌رسد.",
+  "Three primary cases, with three complementary perspectives. Explore the problem, contribution and evidence behind each.": "سه کیس اصلی، همراه با سه تجربهٔ مکمل؛ مسئله، سهم شخصی و شواهد هرکدام را ببینید.",
+  "Project in focus": "روایت یک تجربه",
+  "Marketing Strategy": "استراتژی مارکتینگ",
+  "Marketing direction, market opportunities, growth hypotheses and strategic priorities.": "جهت مارکتینگ، فرصت‌های بازار، فرضیه‌های رشد و اولویت‌های استراتژیک.",
+  "Brand Strategy & Transformation": "استراتژی و تحول برند",
+  "Positioning, brand architecture, value proposition, rebranding and organizational brand alignment.": "جایگاه‌یابی، معماری برند، ارزش پیشنهادی، ریبرندینگ و هم‌جهتی سازمان با برند.",
+  "Human Insight & Customer Experience": "بینش انسانی و تجربهٔ مشتری",
+  "Customer motivations, journey, barriers, experience principles and service touchpoints.": "انگیزه‌های مشتری، مسیر تجربه، موانع، اصول تجربه و نقاط تماس خدمات.",
+  "Creative Strategy & Narrative": "استراتژی خلاق و معماری روایت",
+  "Creative territories, narrative, campaign direction, cultural relevance and brand meaning.": "قلمروهای خلاقه، روایت، جهت کمپین، ارتباط فرهنگی و معنای برند.",
+  "Executive Advisory": "مشاوره به مدیرعامل و تیم راهبری",
+  "Problem framing, strategic reviews, decision support, leadership alignment and an advisory roadmap.": "صورت‌بندی مسئله، مرور استراتژیک، پشتیبانی تصمیم، هم‌جهتی راهبری و نقشهٔ مسیر مشاوره.",
+  "Areas of expertise": "قلمروهای تخصص",
+  "Human insight. Strategic direction. Creative response.": "از بینش انسانی تا تصمیم و اقدام",
+  "These are areas in which we can define a focused collaboration. The starting point is your decision, not a preselected list of outputs.": "این‌ها قلمروهایی برای تعریف همکاری متمرکزند. نقطهٔ شروع، تصمیم و مسئلهٔ شماست؛ خروجی‌ها بر همان اساس انتخاب می‌شوند.",
+  "The Human-to-Value Framework": "چارچوب تبدیل بینش انسانی به ارزش تجاری",
+  "My working framework for connecting understanding with action and evaluation.": "چارچوب کاری من برای پیوند شناخت با اقدام و ارزیابی.",
+  "OBSERVE": "مشاهده",
+  "Look at the situation, evidence and constraints.": "دیدن وضعیت، شواهد و محدودیت‌ها.",
+  "Explore motivations, behaviors and lived experience.": "بررسی انگیزه، رفتار و تجربهٔ آدم‌ها.",
+  "REFRAME": "بازتعریف",
+  "Formulate the problem worth addressing.": "صورت‌بندی مسئله‌ای که ارزش حل‌کردن دارد.",
+  "DESIGN": "طراحی",
+  "Develop the strategic and creative response.": "طراحی پاسخ استراتژیک و خلاقانه.",
+  "ALIGN": "هم‌جهتی",
+  "Connect the decision with teams and touchpoints.": "پیوند تصمیم با تیم‌ها و نقاط تماس.",
+  "VALIDATE": "ارزیابی",
+  "Review evidence of value and adjust the direction.": "مرور شواهد ارزش و اصلاح مسیر.",
+  "A lens within the framework: connect the human story to positioning, value proposition and experience decisions.": "لنزی در همین چارچوب: پیوند قصهٔ انسانی با تصمیم‌های جایگاه‌یابی، ارزش پیشنهادی و طراحی تجربه.",
+  "Strategic Diagnosis": "تشخیص استراتژیک",
+  "Clarify the problem and the next decision.": "روشن‌کردن مسئله و تصمیم بعدی.",
+  "Best suited to": "مناسب برای",
+  "A leadership team facing an unclear problem or competing priorities.": "تیم راهبری با مسئلهٔ مبهم یا اولویت‌های متعارض.",
+  "Process": "فرایند",
+  "Review the context and available evidence, talk with relevant stakeholders and frame the decision.": "مرور زمینه و شواهد موجود، گفت‌وگو با افراد مرتبط و صورت‌بندی تصمیم.",
+  "Tangible output": "خروجی ملموس",
+  "A problem brief, key hypotheses and prioritized next questions or actions.": "صورت مسئله، فرضیه‌های کلیدی و پرسش‌ها یا اقدام‌های اولویت‌دار.",
+  "My responsibility": "مسئولیت من",
+  "Synthesis, problem framing and independent recommendations.": "جمع‌بندی، صورت‌بندی مسئله و پیشنهاد مستقل.",
+  "Your team’s role": "نقش تیم شما",
+  "Provide context, evidence, stakeholder access and decision ownership.": "ارائهٔ زمینه، شواهد و دسترسی به افراد؛ مالکیت تصمیم با تیم شماست.",
+  "Brand & CX Audit": "ارزیابی برند و تجربهٔ مشتری",
+  "Find gaps between promise and experience.": "دیدن شکاف میان وعده و تجربه.",
+  "An organization reconsidering its brand or customer experience.": "سازمانی که برند یا تجربهٔ مشتری خود را بازبینی می‌کند.",
+  "Review brand expression, customer journeys and selected touchpoints.": "مرور بیان برند، مسیر مشتری و نقاط تماس منتخب.",
+  "A gap map, experience principles and a prioritized improvement roadmap.": "نقشهٔ شکاف‌ها، اصول تجربه و مسیر اولویت‌دار بهبود.",
+  "Diagnosis, strategic interpretation and direction.": "تشخیص، تفسیر استراتژیک و تعیین جهت.",
+  "Share material and customer evidence, validate operational constraints and own delivery.": "ارائهٔ مواد و شواهد مشتری، روشن‌کردن محدودیت‌های عملیات و مسئولیت اجرا.",
+  "Human Insight Sprint": "مطالعهٔ متمرکز بینش انسانی",
+  "Explore motivations behind a customer decision.": "فهم انگیزه‌های پشت تصمیم مشتری.",
+  "A defined customer question that current explanations do not resolve.": "یک پرسش مشخص دربارهٔ مشتری که توضیح‌های فعلی پاسخ کافی به آن نمی‌دهند.",
+  "Agree a focused question and suitable observation, interview and evidence-review methods.": "توافق بر پرسشی متمرکز و روش مناسب مشاهده، مصاحبه و مرور شواهد.",
+  "Insight hypotheses, customer tensions and implications for brand or experience.": "فرضیه‌های بینش، تنش‌های مشتری و پیامدهای آن برای برند یا تجربه.",
+  "Qualitative synthesis and strategic interpretation.": "جمع‌بندی کیفی و تفسیر استراتژیک.",
+  "Enable appropriate participant access, consent and relevant business context.": "فراهم‌کردن دسترسی مناسب و رضایت مشارکت‌کنندگان و زمینهٔ مرتبط کسب‌وکار.",
+  "Strategic Workshop": "کارگاه راهبری استراتژیک",
+  "Work through a specific decision together.": "هم‌فکری برای یک تصمیم مشخص.",
+  "Leaders who need a shared view of an important question.": "مدیرانی که برای پرسشی مهم به نگاه مشترک نیاز دارند.",
+  "Frame the question, surface assumptions and work through options and trade-offs.": "صورت‌بندی پرسش، آشکارکردن فرض‌ها و بررسی گزینه‌ها و بده‌بستان‌ها.",
+  "A decision record, priorities and agreed next responsibilities.": "جمع‌بندی تصمیم، اولویت‌ها و مسئولیت‌های بعدی مورد توافق.",
+  "Preparation, facilitation and synthesis.": "آماده‌سازی، تسهیل گفت‌وگو و جمع‌بندی.",
+  "Bring the relevant decision-makers, evidence and authority to act.": "حضور تصمیم‌گیرندگان مرتبط، ارائهٔ شواهد و اختیار اقدام.",
+  "Executive Advisory Partnership": "همراهی مشاوره‌ای با مدیرعامل",
+  "An independent perspective alongside leadership.": "نگاهی مستقل در کنار راهبری.",
+  "An executive team working through connected brand, marketing and experience decisions.": "تیم راهبری درگیر تصمیم‌های پیوستهٔ برند، مارکتینگ و تجربه.",
+  "Agree a review rhythm and revisit key choices as context and evidence change.": "توافق بر شیوهٔ مرور و بازبینی انتخاب‌های کلیدی با تغییر زمینه و شواهد.",
+  "Decision briefs, strategic priorities and an evolving advisory roadmap.": "یادداشت‌های تصمیم، اولویت‌های استراتژیک و نقشهٔ مسیر مشاورهٔ قابل‌اصلاح.",
+  "Independent challenge, synthesis and decision support.": "پرسشگری مستقل، جمع‌بندی و پشتیبانی تصمیم.",
+  "Own management, execution and operating decisions.": "مالکیت مدیریت، اجرا و تصمیم‌های عملیاتی.",
+  "A defined problem. A useful outcome.": "مسئله‌ای مشخص، خروجی‌ای قابل‌استفاده.",
+  "We agree the question, scope, deliverables and working arrangement before starting. My role is independent advisory and direction; day-to-day marketing management stays with your organization.": "پیش از شروع، دربارهٔ پرسش، دامنه، خروجی و شیوهٔ همکاری توافق می‌کنیم. نقش من مشاورهٔ مستقل و جهت‌دهی است؛ مدیریت روزمرهٔ مارکتینگ با سازمان شما می‌ماند.",
+  "Independent explorations of a decision, not client commissions or reported research findings. Each note ends with a practical question for leadership.": "کاوش مستقل دربارهٔ یک تصمیم؛ نه سفارش مشتری یا گزارش یافتهٔ پژوهش. هر یادداشت به پرسشی کاربردی برای راهبری می‌رسد.",
+  "Independent analysis": "تحلیل مستقل",
+  "The Cost of Solving the Wrong Problem": "هزینهٔ حل‌کردن مسئلهٔ اشتباه",
+  "Suppose visits to a product page rise while purchases do not. “We need more traffic” is only one possible diagnosis. The audience may be mismatched, the value unclear, or the buying journey difficult. Each explanation calls for a different action.": "فرض کنیم بازدید صفحهٔ محصول بیشتر شده، اما خرید نه. «ترافیک بیشتری لازم داریم» فقط یکی از تشخیص‌های ممکن است. شاید مخاطب نامرتبط است، ارزش محصول روشن نیست یا مسیر خرید دشوار است. هر توضیح، اقدام متفاوتی می‌خواهد.",
+  "Before increasing activity, compare the available journey evidence with customer conversations and a review of the buying experience. Treat the explanations as hypotheses, not conclusions.": "پیش از افزایش فعالیت، شواهد موجودِ مسیر مشتری را کنار گفت‌وگو با مشتری و مرور تجربهٔ خرید بگذاریم. این توضیح‌ها فرضیه‌اند، نه نتیجهٔ قطعی.",
+  "Decision question: which evidence would change our choice of action?": "پرسش تصمیم: چه شاهدی می‌تواند انتخاب اقدام ما را تغییر دهد؟",
+  "Concept study": "مطالعهٔ مفهومی",
+  "Brands That Can Be Felt": "برندهایی که می‌توان حس کرد",
+  "For a service brand, reassurance can be designed into a greeting, a waiting moment or a handover. A sensory idea becomes strategically useful when it answers a specific human need and can be supported by operations.": "برای یک برند خدماتی، اطمینان می‌تواند در خوشامدگویی، لحظهٔ انتظار یا تحویل خدمت طراحی شود. یک ایدهٔ حسی وقتی کاربرد استراتژیک پیدا می‌کند که به نیازی مشخص پاسخ دهد و عملیات بتواند از آن پشتیبانی کند.",
+  "Start with one moment of uncertainty. Define the intended feeling, the cue that could support it and the operational conditions it needs. Then observe how people experience it before extending the idea.": "از یک لحظهٔ ابهام شروع کنیم: احساس مطلوب، نشانه‌ای که می‌تواند از آن پشتیبانی کند و شرایط عملیاتی لازم را مشخص کنیم. پیش از گسترش ایده، تجربهٔ آدم‌ها را مشاهده کنیم.",
+  "Decision question: what must the organization do consistently for this brand promise to be felt?": "پرسش تصمیم: سازمان چه کاری را باید پیوسته انجام دهد تا این وعدهٔ برند احساس شود؟",
+  "A thought worth testing.": "فکری که ارزش آزمودن دارد.",
+  "About & narrative": "دربارهٔ من و روایت",
+  "Understanding people, across disciplines.": "شناخت انسان، از مسیرهای متفاوت.",
+  "I am Mohammadmahdi Azizmohammadi, a marketing and brand strategy advisor. My work connects human insight, brand meaning, customer experience and creative direction.": "من محمدمهدی عزیزمحمدی‌ام؛ مشاور استراتژی مارکتینگ و برند. کارم در پیوند بینش انسانی، معنای برند، تجربهٔ مشتری و جهت‌دهی خلاقه شکل می‌گیرد.",
+  "Engineering studies gave me a systems perspective. Field sales brought me face to face with customers. Marketing, brand and CX expanded that view; screenwriting sharpened my attention to motivation, conflict and the gap between what people say and do.": "تحصیل مهندسی به من نگاه سیستمی داد؛ فروش میدانی مرا روبه‌روی مشتری واقعی گذاشت. مارکتینگ، برند و تجربهٔ مشتری این نگاه را گسترش دادند؛ فیلمنامه‌نویسی توجهم را به انگیزه، تعارض و فاصلهٔ حرف و عمل دقیق‌تر کرد.",
+  "Narrative Architecture: a capability for understanding and connecting meaning across decisions and experiences.": "معماری روایت؛ توانایی فهم و پیوند معنا در تصمیم‌ها و تجربه‌ها.",
+  "Start with a real decision": "از یک تصمیم واقعی شروع کنیم",
+  "Bring one real challenge.": "یک مسئلهٔ واقعی بیاورید.",
+  "Tell me what feels unclear, what is at stake and the decision you are approaching. We can discuss where an independent perspective could help and whether there is a useful scope for working together.": "بگویید چه چیزی روشن نیست، چه چیزی اهمیت دارد و در آستانهٔ کدام تصمیم هستید. دربارهٔ جایی که یک نگاه مستقل می‌تواند کمک کند و دامنهٔ مفید همکاری گفت‌وگو می‌کنیم.",
+  "Mohammadmahdi Azizmohammadi · Marketing & Brand Strategy Advisor": "محمدمهدی عزیزمحمدی · مشاور استراتژی مارکتینگ و برند"
+};
   const ATTR_FA={
     "Enter website":"ورود به سایت",
     "Creative workshop thinking illustration":"تصویر ایده‌پردازی در کارگاه خلاق",
@@ -328,96 +770,123 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
     "White feather":"پر سفید",
     "Simorgh and Zal architectural sketch":"طرح اسکیسی سیمرغ و زال"
   };
-  Object.assign(FA,{
-    "Actions taken":"اقدامات انجام‌شده",
-    "Rebuilding the brand":"بازآفرینی برند",
-    "I led visual and verbal identity and their expression in the hospital environment, connecting the promise of “In praise of life” to the way the organization communicates and is experienced.":"هویت بصری و کلامی و حضور آن‌ها در محیط بیمارستان را هدایت کردم؛ با هدف پیوند دادن وعدهٔ «در ستایش زندگی» به شیوهٔ ارتباط سازمان و تجربه‌ای که آدم‌ها از آن دارند.",
-    "Connecting the digital experience":"یکپارچه‌سازی تجربهٔ دیجیتال",
-    "The scope included redesigning and renewing nine websites. The aim was to bring digital touchpoints into the same brand direction and connect them more closely with the patient experience.":"دامنهٔ کار، بازطراحی و نوسازی ۹ وب‌سایت را در بر می‌گرفت. هدف این بود که نقاط تماس دیجیتال در یک جهت با برند قرار بگیرند و به تجربهٔ بیمار پیوند نزدیک‌تری داشته باشند.",
-    "Designing a more human patient experience":"طراحی تجربهٔ انسانی بیمار",
-    "That direction also shaped everyday service decisions. Four examples show how human insight informed the experience of arriving, staying and receiving support.":"این جهت‌گیری در تصمیم‌های روزمرهٔ خدمات هم جریان پیدا کرد. چهار نمونهٔ زیر نشان می‌دهند چطور بینش انسانی به طراحی تجربهٔ ورود، اقامت و دریافت همراهی شکل داد.",
-    "websites":"وب‌سایت",
-    "websites in the wider transformation":"وب‌سایت در این مسیر",
-    "View the full Nikan rebranding outputs in Portfolio ↗":"مشاهدهٔ مجموعهٔ کامل خروجی‌های ریبرندینگ نیکان در پورتفولیو ↗",
-    "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The brand had to come to life across every touchpoint. The starting question: how could a hospital feel more familiar, reassuring and human?":"هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. برند باید در تمام نقاط تماس جان می‌گرفت. سؤال اصلی این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
-    "Human-centered rebranding":"ریبرندینگ انسان‌محور",
-    "Nikan: from brand promise to patient experience.":"نیکان؛ از وعدهٔ برند تا تجربهٔ بیمار",
-    "I led Nikan’s rebranding across visual and verbal identity, hospital spaces, websites and patient experience. The starting question: how could a hospital feel more familiar, reassuring and human?":"هدایت ریبرندینگ نیکان را بر عهده داشتم؛ از هویت بصری و کلامی تا فضای بیمارستان، وب‌سایت‌ها و طراحی تجربهٔ بیمار. سؤال آغازین این بود: بیمارستان چطور می‌تواند برای آدم‌ها آشناتر، آرامش‌بخش‌تر و انسانی‌تر باشد؟",
-    "The scent of bread. A sense of home.":"بوی نان؛ حسِ خانه",
-    "By redirecting the café-bakery’s flue into the hospital lobby, we brought a sense of calm into the space. The idea: bread smells like home, and home evokes a mother’s presence. That familiar scent was intended to help arriving patients feel welcome and at ease.":"با تغییر مسیر دودکش کافه‌بیکری به داخل لابی بیمارستان، احساس آرامش را به لابی آوردیم. چرا؟ چون بوی نان، بوی خانه است و خانه، حس حضور مادر را زنده می‌کند. هدف این بود که بیمار هنگام ورود، با این بوی آشنا احساس خوب و آرامش داشته باشد.",
-    "Space for spiritual needs.":"جایی برای نیازهای معنوی",
-    "Spiritual care became part of the stay: religious books in rooms, a direct connection to the Imam Reza shrine, meditation and calming podcasts. These options made room for people’s personal sources of comfort.":"توجه به نیازهای معنوی را وارد تجربهٔ اقامت کردیم؛ از کتاب‌های مذهبی در اتاق‌ها و ارتباط مستقیم با حرم رضوی تا درمان معنوی، مثل مدیتیشن، و پادکست‌های آرامش‌بخش. این امکانات، جایی برای منابع شخصیِ آرامش آدم‌ها باز می‌کرد.",
-    "A more welcoming experience for children.":"تجربه‌ای پذیراتر برای کودکان",
-    "Storytelling, cartoons, animation and children’s stories became part of the experience, alongside children’s books and drawing sheets in the pediatric ward and hospital. For autistic children, we designed more supportive services: less time in queues and more attentive staff interactions tailored to their needs.":"قصه‌گویی، کارتون، انیمیشن و قصه‌های کودک را به تجربهٔ کودکان اضافه کردیم؛ همراه با کتاب‌های کودک و برگه‌های نقاشی در بخش کودکان و بیمارستان. برای ساختن بیمارستانی دوستدار کودکان اوتیستیک، خدمات را با توجه به نیازهای آن‌ها طراحی کردیم: انتظار کمتر در صف و برخوردی ویژه‌تر، آگاهانه‌تر و همراهانه‌تر از سوی کارکنان.",
-    "Guidance that stays beside older patients.":"همراهی در کنار سالمندان",
-    "I redesigned the experience for older patients around less waiting and confusion, with guides to accompany them and help with digital tasks. Access to care should not depend on confidence with technology.":"تجربهٔ سالمندان را با هدف کاهش انتظار و سردرگمی بازنگری کردم؛ با راهنما برای همراهی و کمک در انجام امور دیجیتال. دریافت خدمات نباید به مهارت استفاده از فناوری وابسته باشد.",
-    "My role: translating human insight into connected decisions across brand, space, service and organizational behavior.":"نقش من، تبدیل بینش انسانی به تصمیم‌های هماهنگ در برند، فضا، خدمات و رفتار سازمان بود.",
-    "View project documentation in Portfolio ↗":"مستندات پروژه در پورتفولیو ↗",
-    "Conceptual sketches illustrate the ideas; project documentation is linked separately.":"اسکیس‌ها تصویر مفهومی ایده‌ها هستند؛ مستندات پروژه از لینک بالا در دسترس است."
-  });
   // Approved signature copy: one semantic text node per viewport and language.
   const signatureCopy={
   "body1": {
     "en": {
-      "desktop": "People don't always buy products. Sometimes, they are choosing a different way of living: more independence, caring for someone they love, greater ease, a sense of identity, or a future that has yet to arrive. For me, brand strategy begins by understanding these hidden layers.",
-      "mobile": "People buy more than products. They may be choosing independence, care, comfort, or a future not yet lived. My approach to brand strategy begins with what lies beneath that decision."
+      "desktop": "People choose more than products: independence, care, comfort, identity or a possible future. My approach starts with the human meaning behind a decision.",
+      "mobile": "People choose more than products. They may be choosing independence, care or a possible future."
     },
     "fa": {
-      "desktop": "آدم‌ها همیشه فقط کالا نمی‌خرند. گاهی در حال انتخاب شکل تازه‌ای از زندگی‌اند: استقلال بیشتر، مراقبت از کسی که دوستش دارند، آسایش، هویت، یا آینده‌ای که هنوز نرسیده است. برای من، استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود.",
-      "mobile": "آدم‌ها فقط کالا نمی‌خرند؛ گاهی استقلال، محبت، آسایش یا آینده‌ای را انتخاب می‌کنند که هنوز نرسیده است. نگاه من به استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود."
+      "desktop": "آدم‌ها بیش از محصول انتخاب می‌کنند: استقلال، مراقبت، آسایش، هویت یا آینده‌ای ممکن. نگاه من از معنای انسانیِ پشت تصمیم شروع می‌شود.",
+      "mobile": "آدم‌ها بیش از محصول انتخاب می‌کنند؛ گاهی استقلال، مراقبت یا آینده‌ای ممکن را."
     }
   },
   "body2": {
     "en": {
-      "desktop": "A storytelling brand creates a story to sell a product. A story-literate brand discovers a person's story to understand what truly matters in their life. That is where human insight, customer experience, brand narrative and strategy meet.",
-      "mobile": "A storytelling brand creates a story to sell. A story-literate brand discovers the human story to understand what truly matters."
+      "desktop": "A story-literate lens asks what matters in that person’s life, then connects the insight to brand positioning, value and experience.",
+      "mobile": "A story-literate lens connects the human story to brand, value and experience decisions."
     },
     "fa": {
-      "desktop": "برند قصه‌گو، قصه‌ای می‌سازد تا محصولی بفروشد؛ اما برند قصه‌فهم، قصه‌ای را کشف می‌کند تا بفهمد چه چیزی در زندگی انسان واقعاً معنا دارد. این همان جایی است که بینش انسانی، تجربه مشتری، روایت برند و استراتژی به هم می‌رسند.",
-      "mobile": "برند قصه‌گو، برای فروش محصول قصه می‌سازد؛ برند قصه‌فهم، قصه انسان را کشف می‌کند تا بفهمد چه چیزی واقعاً برای او معنا دارد."
+      "desktop": "لنز قصه‌فهم می‌پرسد چه چیزی در زندگی آن انسان معنا دارد و این شناخت را به جایگاه برند، ارزش پیشنهادی و تجربه پیوند می‌دهد.",
+      "mobile": "لنز قصه‌فهم، قصهٔ انسان را به تصمیم برند، ارزش پیشنهادی و تجربه پیوند می‌دهد."
     }
   },
   "example": {
     "en": {
-      "desktop": "A son wants to buy his mother an advanced washing machine, but she prefers a simpler model. On the surface, they are choosing between products. Beneath that, his desire to care for her may be meeting her need for independence. A story-literate approach notices this before recommending anything.",
-      "mobile": "A son prefers an advanced washing machine; his mother wants a simpler one. Behind the product choice may be two different ideas of care and independence."
+      "desktop": "A son prefers an advanced washing machine; his mother wants a simpler one. His wish to care may be meeting her need for independence. This is a hypothesis to explore before recommending a solution.",
+      "mobile": "A son prefers an advanced washing machine; his mother wants a simpler one. Behind the choice may be different ideas of care and independence."
     },
     "fa": {
-      "desktop": "پسری می‌خواهد برای مادرش ماشین لباس‌شویی پیشرفته‌ای بخرد، اما مادر مدل ساده‌تری را ترجیح می‌دهد. اختلاف در ظاهر بر سر دو محصول است؛ شاید در لایه عمیق‌تر، مراقبت پسر با نیاز مادر به استقلال روبه‌رو شده است. قصه‌فهمی یعنی پیش از توصیه‌کردن، این تفاوت را دیدن.",
-      "mobile": "پسر لباس‌شویی پیشرفته‌تری می‌خواهد؛ مادر مدل ساده‌تر را. پشت تفاوت دو محصول، شاید دو معنای متفاوت از مراقبت و استقلال باشد."
+      "desktop": "پسر لباس‌شویی پیشرفته‌تر می‌خواهد؛ مادر مدل ساده‌تر را. شاید میل پسر به مراقبت با نیاز مادر به استقلال روبه‌رو شده است. این فرضیه‌ای برای بررسی است، پیش از توصیهٔ راه‌حل.",
+      "mobile": "پسر لباس‌شویی پیشرفته‌تر می‌خواهد؛ مادر مدل ساده‌تر را. شاید پشت انتخاب، دو برداشت از مراقبت و استقلال باشد."
     }
   },
   "connection": {
     "en": {
-      "desktop": "This is not a standalone service. It is part of how I think across brand strategy, human insight, customer experience, narrative architecture and creative strategy.",
-      "mobile": "This lens shapes my work across brand strategy, human insight, customer experience and narrative architecture."
+      "desktop": "This lens informs my work in brand strategy, human insight, customer experience, narrative architecture and creative strategy.",
+      "mobile": "This lens connects human insight with brand strategy and experience."
     },
     "fa": {
-      "desktop": "این یک سرویس جداگانه نیست؛ بخشی از شیوه فکر من در استراتژی برند، شناخت انسان، تجربه مشتری، معماری روایت و استراتژی خلاق است.",
-      "mobile": "این نگاه، در استراتژی برند، بینش انسانی، تجربه مشتری و معماری روایت جریان دارد."
+      "desktop": "این لنز در استراتژی برند، بینش انسانی، تجربهٔ مشتری، معماری روایت و استراتژی خلاق جریان دارد.",
+      "mobile": "این لنز، بینش انسانی را به استراتژی برند و تجربه پیوند می‌دهد."
+    }
+  },
+  "heroIntro": {
+    "en": {
+      "desktop": "I help leaders turn a deeper understanding of people into clearer marketing and brand decisions, distinctive customer experiences and meaningful business value.",
+      "mobile": "I help leaders turn human insight into better marketing and brand decisions and more meaningful customer experiences."
+    },
+    "fa": {
+      "desktop": "به مدیران کمک می‌کنم با شناخت عمیق‌تر انسان‌ها، مسئله‌های مارکتینگ و برند را روشن‌تر ببینند و این شناخت را به تصمیم استراتژیک، تجربهٔ متمایز و ارزش تجاری تبدیل کنند.",
+      "mobile": "به مدیران کمک می‌کنم شناخت انسان‌ها را به تصمیم بهتر در مارکتینگ و برند و تجربهٔ معنادار مشتری تبدیل کنند."
+    }
+  },
+  "numbers": {
+    "en": {
+      "desktop": "Data helps us see what happened. Human insight helps us investigate why and decide what to test or change.",
+      "mobile": "Data offers signals. Human insight helps us test why and choose what to change."
+    },
+    "fa": {
+      "desktop": "داده‌ها به دیدن آنچه اتفاق افتاده کمک می‌کنند. بینش انسانی کمک می‌کند چرایی آن را بررسی کنیم و دربارهٔ آنچه باید آزمود یا تغییر داد، تصمیم بگیریم.",
+      "mobile": "داده نشانه می‌دهد؛ بینش انسانی به آزمودن چرایی و انتخاب اقدام کمک می‌کند."
+    }
+  },
+  "areasIntro": {
+    "en": {
+      "desktop": "These are areas in which we can define a focused collaboration. The starting point is your decision, not a preselected list of outputs.",
+      "mobile": "Start with your question. Define the expertise and outputs around it."
+    },
+    "fa": {
+      "desktop": "این‌ها قلمروهایی برای تعریف همکاری متمرکزند. نقطهٔ شروع، تصمیم و مسئلهٔ شماست؛ خروجی‌ها بر همان اساس انتخاب می‌شوند.",
+      "mobile": "از مسئلهٔ شما شروع می‌کنیم؛ دامنهٔ تخصص و خروجی را بر همان اساس انتخاب می‌کنیم."
+    }
+  },
+  "engagementIntro": {
+    "en": {
+      "desktop": "We agree the question, scope, deliverables and working arrangement before starting. My role is independent advisory and direction; day-to-day marketing management stays with your organization.",
+      "mobile": "We agree scope and outputs before starting. My role is advisory and direction; your team owns execution."
+    },
+    "fa": {
+      "desktop": "پیش از شروع، دربارهٔ پرسش، دامنه، خروجی و شیوهٔ همکاری توافق می‌کنیم. نقش من مشاورهٔ مستقل و جهت‌دهی است؛ مدیریت روزمرهٔ مارکتینگ با سازمان شما می‌ماند.",
+      "mobile": "دامنه و خروجی پیش از شروع توافق می‌شود. نقش من مشاوره و جهت‌دهی است؛ مسئولیت اجرا با تیم شماست."
+    }
+  },
+  "labIntro": {
+    "en": {
+      "desktop": "Independent explorations of a decision, not client commissions or reported research findings. Each note ends with a practical question for leadership.",
+      "mobile": "Independent conceptual notes, without claims of client commissions or research findings."
+    },
+    "fa": {
+      "desktop": "کاوش مستقل دربارهٔ یک تصمیم؛ نه سفارش مشتری یا گزارش یافتهٔ پژوهش. هر یادداشت به پرسشی کاربردی برای راهبری می‌رسد.",
+      "mobile": "یادداشت‌های مستقل و مفهومی؛ بدون ادعای سفارش مشتری یا یافتهٔ پژوهشی."
+    }
+  },
+  "aboutJourney": {
+    "en": {
+      "desktop": "Engineering studies gave me a systems perspective. Field sales brought me face to face with customers. Marketing, brand and CX expanded that view; screenwriting sharpened my attention to motivation, conflict and the gap between what people say and do.",
+      "mobile": "Engineering studies, field sales, marketing, brand and CX shaped my systems perspective. Screenwriting sharpened my attention to motivation and conflict."
+    },
+    "fa": {
+      "desktop": "تحصیل مهندسی به من نگاه سیستمی داد؛ فروش میدانی مرا روبه‌روی مشتری واقعی گذاشت. مارکتینگ، برند و تجربهٔ مشتری این نگاه را گسترش دادند؛ فیلمنامه‌نویسی توجهم را به انگیزه، تعارض و فاصلهٔ حرف و عمل دقیق‌تر کرد.",
+      "mobile": "تحصیل مهندسی، فروش میدانی، مارکتینگ، برند و تجربهٔ مشتری به من نگاه سیستمی دادند. فیلمنامه‌نویسی توجهم را به انگیزه و تعارض دقیق‌تر کرد."
+    }
+  },
+  "contactIntro": {
+    "en": {
+      "desktop": "Tell me what feels unclear, what is at stake and the decision you are approaching. We can discuss where an independent perspective could help and whether there is a useful scope for working together.",
+      "mobile": "What decision is ahead, and what feels unclear? Share it with a little business context so we can explore a useful scope."
+    },
+    "fa": {
+      "desktop": "بگویید چه چیزی روشن نیست، چه چیزی اهمیت دارد و در آستانهٔ کدام تصمیم هستید. دربارهٔ جایی که یک نگاه مستقل می‌تواند کمک کند و دامنهٔ مفید همکاری گفت‌وگو می‌کنیم.",
+      "mobile": "کدام تصمیم پیش روی شماست و چه چیزی روشن نیست؟ آن را همراه زمینهٔ کوتاه کسب‌وکارتان بفرستید تا دربارهٔ دامنهٔ همکاری گفت‌وگو کنیم."
     }
   }
 };
-  Object.assign(FA,{
-  "A Distinctive Lens": "لنز متمایز",
-  "Behind every choice, there is a story.": "پشت هر انتخاب، یک قصه است.",
-  "From a Storytelling Brand to a Story-Literate Brand": "از برند قصه‌گو تا برند قصه‌فهم",
-  "People don't always buy products. Sometimes, they are choosing a different way of living: more independence, caring for someone they love, greater ease, a sense of identity, or a future that has yet to arrive. For me, brand strategy begins by understanding these hidden layers.": "آدم‌ها همیشه فقط کالا نمی‌خرند. گاهی در حال انتخاب شکل تازه‌ای از زندگی‌اند: استقلال بیشتر، مراقبت از کسی که دوستش دارند، آسایش، هویت، یا آینده‌ای که هنوز نرسیده است. برای من، استراتژی برند از فهم همین لایه‌های پنهان آغاز می‌شود.",
-  "A storytelling brand creates a story to sell a product. A story-literate brand discovers a person's story to understand what truly matters in their life. That is where human insight, customer experience, brand narrative and strategy meet.": "برند قصه‌گو، قصه‌ای می‌سازد تا محصولی بفروشد؛ اما برند قصه‌فهم، قصه‌ای را کشف می‌کند تا بفهمد چه چیزی در زندگی انسان واقعاً معنا دارد. این همان جایی است که بینش انسانی، تجربه مشتری، روایت برند و استراتژی به هم می‌رسند.",
-  "Storytelling Brand": "برند قصه‌گو",
-  "Creates a story to sell a product.": "قصه‌ای می‌سازد تا محصولی بفروشد.",
-  "Story-Literate Brand": "برند قصه‌فهم",
-  "Understands the human story to uncover the meaning behind a choice.": "قصه زندگی انسان را می‌فهمد تا معنای انتخابش را کشف کند.",
-  "A human moment": "یک موقعیت انسانی",
-  "A son wants to buy his mother an advanced washing machine, but she prefers a simpler model. On the surface, they are choosing between products. Beneath that, his desire to care for her may be meeting her need for independence. A story-literate approach notices this before recommending anything.": "پسری می‌خواهد برای مادرش ماشین لباس‌شویی پیشرفته‌ای بخرد، اما مادر مدل ساده‌تری را ترجیح می‌دهد. اختلاف در ظاهر بر سر دو محصول است؛ شاید در لایه عمیق‌تر، مراقبت پسر با نیاز مادر به استقلال روبه‌رو شده است. قصه‌فهمی یعنی پیش از توصیه‌کردن، این تفاوت را دیدن.",
-  "This is not a standalone service. It is part of how I think across brand strategy, human insight, customer experience, narrative architecture and creative strategy.": "این یک سرویس جداگانه نیست؛ بخشی از شیوه فکر من در استراتژی برند، شناخت انسان، تجربه مشتری، معماری روایت و استراتژی خلاق است.",
-  "Observe": "مشاهده",
-  "Understand": "فهم",
-  "Interpret": "تفسیر",
-  "Design": "طراحی"
-});
   ATTR_FA["Conceptual sketch of a mother and son beside a washing machine, reflecting two views of a better choice"]="اسکیس مفهومی مادر و پسر کنار ماشین لباس‌شویی؛ دو برداشت از انتخاب بهتر";
   FA["Illustrative scenario"]="مثال فرضی";
+  ATTR_FA["Main navigation"]="ناوبری اصلی";
+  Object.assign(FA,{"Three complementary perspectives": "سه تجربهٔ مکمل", "Explore the distinction and a human example": "تفاوت دو نگاه و یک مثال انسانی"});
   const textNodes=[];
   const originalText=new WeakMap();
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){
@@ -460,8 +929,10 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
       btn.textContent=faMode?"EN":"فارسی";
       btn.setAttribute("aria-label",faMode?"Switch to English":"تغییر زبان به فارسی");
     });
-    document.title=faMode?"محمدمهدی عزیزمحمدی — مشاوره استراتژیک":originalTitle;
-    if(meta) meta.setAttribute("content",faMode?"محمدمهدی عزیزمحمدی — مشاور استراتژی بازاریابی و برند · معمار قصه و روایت":originalMeta);
+    document.title=faMode?"محمدمهدی عزیزمحمدی — مشاور استراتژی مارکتینگ و برند":originalTitle;
+    if(meta) meta.setAttribute("content",faMode?"مشاورهٔ مستقل استراتژی مارکتینگ و برند؛ بینش انسانی، تجربهٔ مشتری و پشتیبانی تصمیم در کنار مدیران.":originalMeta);
+    document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(el=>el.content=document.title);
+    document.querySelectorAll('meta[property="og:description"],meta[name="twitter:description"]').forEach(el=>el.content=meta?.content||originalMeta);
     if(store) try{localStorage.setItem("mm-lang",lang)}catch(e){}
   }
   document.querySelectorAll("[data-lang-toggle]").forEach(btn=>btn.addEventListener("click",()=>setLanguage(document.documentElement.lang==="fa"?"en":"fa")));
