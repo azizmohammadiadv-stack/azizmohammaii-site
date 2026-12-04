@@ -1554,3 +1554,110 @@ html[dir=rtl] #azki .azki-trust-chain li:not(:last-child)::after{content:'←'}
  html[dir] #azki .azki-trust-chain li:not(:last-child)::after{content:'↓';inset-inline-end:0;top:auto;bottom:-13px}
  #azki .azki-deliverables .case-decisions>div{grid-template-columns:minmax(0,1fr);gap:5px}
 }
+
+/* Approved art direction: Editorial Atelier, 2026-12-04. */
+
+body.editorial-direction>header{backdrop-filter:none}.editorial-direction{--max:1360px}
+body.editorial-direction .shell{padding-inline:70px}body.editorial-direction .nav{height:92px}
+body.editorial-direction .brand{max-width:230px;font-size:.83rem}body.editorial-direction .portfolio-btn,body.editorial-direction .lang-toggle{border-radius:0}
+body.editorial-direction main#top>.executive-hero{padding-top:46px}
+body.editorial-direction .executive-name{font-size:1.04rem}body.editorial-direction .executive-position{font-size:.82rem;margin-bottom:32px}
+html[dir] body.editorial-direction .hero h1{font-size:76px!important;line-height:1.4!important;letter-spacing:-.04em;margin-bottom:24px}
+body.editorial-direction .executive-intro{font-size:1rem;max-width:570px;line-height:2}
+body.editorial-direction .executive-actions{margin-top:32px}body.editorial-direction .v2-cta{padding:15px 22px}
+body.editorial-direction .v2-section{padding-block:90px;border:0}body.editorial-direction .v2-heading{margin-bottom:34px}
+html[dir] body.editorial-direction h2{font-size:35px!important;line-height:1.6!important}
+body.editorial-direction .numbers-strip{margin-top:44px;padding-block:28px;border-top:0}
+html[dir] body.editorial-direction .numbers-strip h2{font-size:20px!important}
+body.editorial-direction .situations li{border:0}body.editorial-direction .situations{gap:20px 60px}
+body.editorial-direction .work-card{border:0;padding-bottom:22px}body.editorial-direction .work-cards{gap:40px}
+body.editorial-direction .work-card strong{font-size:21px}body.editorial-direction .work-context{font-size:.85rem}
+body.editorial-direction .framework-disclosure{border:0;margin-top:55px}body.editorial-direction .framework-heading{cursor:default}
+body.editorial-direction .framework-heading h3::after{display:none}
+body.editorial-direction .value-framework{grid-template-columns:repeat(6,1fr);gap:0;position:relative;padding-block:40px}
+body.editorial-direction .value-framework li{border:0;position:relative;padding:24px 12px 0;border-top:1px solid var(--gold)}
+body.editorial-direction .value-framework li::before{content:'';position:absolute;top:-5px;inset-inline-start:20px;width:9px;height:9px;border:1px solid var(--gold);background:var(--bg);border-radius:50%}
+body.editorial-direction .value-framework h4{font-size:1rem}body.editorial-direction .value-framework p{font-size:.8rem}
+body.editorial-direction .expertise-list{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+body.editorial-direction .expertise-list article{border:0}body.editorial-direction .expertise-list h3{font-size:1rem;list-style:none;padding-bottom:8px}
+body.editorial-direction .expertise-list article p{font-size:.85rem}
+body.editorial-direction .signature-thinking{border:0;padding-block:90px}
+body.editorial-direction .signature-intro{gap:60px;grid-template-columns:1.05fr .95fr}
+body.editorial-direction .signature-art img{max-height:460px}body.editorial-direction .signature-art{align-self:center}
+body.editorial-direction .signature-detail{border:0}body.editorial-direction .signature-detail>summary{display:none}
+body.editorial-direction .signature-contrast{border:0}.editorial-direction .signature-contrast>div{border:0}
+body.editorial-direction .signature-reflection{border:0}
+body.editorial-direction .engagement{margin-block:18px;border:0;border-bottom:1px solid var(--line)}
+body.editorial-direction .case-details{border:0}body.editorial-direction #nikan .case-copy{border-inline-start:3px solid var(--gold);padding-inline-start:24px}
+body.editorial-direction #azki .azki-study-header{background:var(--ink);padding:40px;color:white}
+body.editorial-direction #azki .azki-study-header h2,body.editorial-direction #azki .azki-deck,body.editorial-direction #azki .azki-role dd{color:white}
+body.editorial-direction #hamrah .case-subtitle{font-size:2rem;color:var(--gold)}
+
+body.editorial-direction .executive-grid{grid-template-columns:1.35fr .65fr;align-items:start;gap:0 40px}
+body.editorial-direction .executive-copy{position:relative;z-index:2}body.editorial-direction .executive-art{padding-top:145px;margin-inline-start:-110px}
+body.editorial-direction .executive-art img{max-height:420px;transform:scale(1.15);transform-origin:center}
+body.editorial-direction .executive-lens{border-inline-start:2px solid var(--gold);padding-inline-start:18px}
+body.editorial-direction .numbers-strip{grid-template-columns:1fr 1fr;border-top:1px solid var(--gold)}
+body.editorial-direction #advisory{background:var(--ink);color:#fff}body.editorial-direction #advisory h2,body.editorial-direction #advisory h3,body.editorial-direction #advisory h4,body.editorial-direction #advisory .expertise-list h3{color:#fff}
+body.editorial-direction #advisory .v2-section-intro,body.editorial-direction #advisory .eyebrow{color:#c3d0d3}
+body.editorial-direction .work-card:nth-child(2){padding-top:70px}body.editorial-direction .work-card:nth-child(3){padding-top:140px}
+body.editorial-direction .signature-intro{grid-template-columns:.85fr 1.15fr}body.editorial-direction .signature-art{order:-1}
+
+body.editorial-direction .expertise-list{border:0}
+body.editorial-direction #advisory .framework-heading p{color:#c3d0d3}
+
+/* Responsive edition of the approved Editorial Atelier direction. */
+body.editorial-direction .expertise-list h3{font-size:1rem;line-height:1.9;margin:0 0 10px}
+body.editorial-direction .expertise-list article p{margin:0;line-height:1.9}
+body.editorial-direction #azki .azki-study-header .eyebrow,body.editorial-direction #azki .azki-study-header dt,body.editorial-direction #azki .azki-scope-note{color:#c3d0d3}
+body.editorial-direction #azki .azki-role{border-color:#64818a}
+body.editorial-direction .value-framework p{font-size:.87rem;line-height:1.9}
+body.editorial-direction .signature-art{order:0}
+/* Keep reading order consistent with the visual order. */
+@media(min-width:1101px){html[dir] body.editorial-direction .hero h1{font-size:clamp(54px,5.28vw,76px)!important}}
+@media(min-width:901px) and (max-width:1100px){
+ body.editorial-direction .shell{padding-inline:40px}
+ html[dir] body.editorial-direction .hero h1{font-size:52px!important}
+ body.editorial-direction .executive-grid{grid-template-columns:1.2fr .8fr}
+ body.editorial-direction .executive-art{margin:0;padding-top:120px}
+ body.editorial-direction .executive-art img{transform:none}
+ body.editorial-direction .expertise-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.editorial-direction .value-framework{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 0}
+}
+@media(max-width:900px){
+ body.editorial-direction .shell{padding-inline:24px}
+ body.editorial-direction .nav{height:auto;min-height:74px;padding-block:12px;gap:12px}
+ body.editorial-direction .brand{max-width:140px;font-size:.73rem}
+ body.editorial-direction main#top>.executive-hero{padding-top:30px}
+ body.editorial-direction .executive-grid{grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+ body.editorial-direction .executive-copy{position:static}
+ html[dir] body.editorial-direction .hero h1{font-size:clamp(30px,7vw,46px)!important;line-height:1.55!important;max-width:100%;margin-bottom:20px;letter-spacing:-.02em}
+ body.editorial-direction .executive-position{margin-bottom:22px}
+ body.editorial-direction .executive-art{position:static;inset:auto;max-width:230px;width:100%;padding:0;margin:0;justify-self:center;order:0}
+ body.editorial-direction .executive-art img{max-height:160px;transform:none}
+ body.editorial-direction .executive-actions{margin-top:24px;gap:12px}
+ body.editorial-direction .v2-cta{padding:12px 14px}
+ body.editorial-direction .numbers-strip{margin-top:0;grid-template-columns:minmax(0,1fr);gap:18px;padding:24px 0}
+ body.editorial-direction .numbers-meanings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.editorial-direction .v2-section,body.editorial-direction .signature-thinking{padding-block:42px}
+ html[dir] body.editorial-direction h2{font-size:clamp(23px,5.4vw,30px)!important}
+ body.editorial-direction .v2-heading{margin-bottom:24px}
+ body.editorial-direction .situations{gap:14px}
+ body.editorial-direction .work-cards{gap:24px 16px}
+ body.editorial-direction .work-card:nth-child(n){padding-top:0;padding-bottom:0}
+ body.editorial-direction .work-card strong{font-size:1rem}
+ body.editorial-direction .expertise-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+ body.editorial-direction .expertise-list article{border-inline-start:1px solid var(--gold);padding-inline-start:12px}
+ body.editorial-direction .value-framework{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0;padding-block:25px}
+ body.editorial-direction .framework-disclosure{margin-top:32px}
+ body.editorial-direction .framework-heading{display:block}
+ body.editorial-direction .value-framework p{font-size:.85rem}
+ body.editorial-direction .signature-intro{grid-template-columns:minmax(0,1fr);gap:24px}
+ body.editorial-direction .signature-art{max-width:300px;order:0}
+ body.editorial-direction .signature-art img{max-height:270px}
+ body.editorial-direction .signature-contrast{grid-template-columns:1fr;gap:20px}
+ body.editorial-direction .case .shell{padding-inline:16px}
+ body.editorial-direction #azki .azki-study-header{padding:24px 18px}
+ body.editorial-direction #hamrah .case-subtitle{font-size:1.3rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
