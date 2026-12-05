@@ -1160,7 +1160,7 @@ const menu=document.querySelector('.menu');const links=document.querySelector('.
   "What haven’t we seen yet?": "چه چیزی را هنوز ندیده‌ایم؟",
   "Mohammadmahdi Azizmohammadi · The Observer": "محمدمهدی عزیزمحمدی · مشاهده‌گر"
 });
-  ATTR_FA["Observer among human interactions and layers of a business"]="تصویر مفهومی مشاهده‌گر در میان روابط انسانی و لایه‌های یک کسب‌وکار";
+  ATTR_FA["Illustration based on Mohammadmahdi Azizmohammadi’s portrait, observing and taking notes"]="تصویرسازی بر اساس پرترهٔ محمدمهدی عزیزمحمدی؛ در حال مشاهده و یادداشت‌برداری";
   ATTR_FA["Business observation territories"]="قلمروهای مشاهدهٔ کسب‌وکار";
   Object.assign(FA,{"Let’s look closer. ↗":"بیایید دقیق‌تر نگاه کنیم ↗","Follow a clue ↓":"از یک نشانه شروع کنیم ↓","Back to case files ↑":"بازگشت به پرونده‌ها ↑"});
   const textNodes=[];
